@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin | COMPASS 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ── TOKENS ── */
+    :root {
+      --blue-950:#0c1654;--blue-900:#0f1f5c;--blue-800:#1a2f7a;
+      --blue-700:#1e3a8a;--blue-600:#2348c0;--blue-500:#3b5dde;
+      --blue-400:#6080f5;--blue-200:#bfdbfe;--blue-100:#dce6ff;--blue-50:#f0f4ff;
+      --purple-600:#6d28d9;--purple-500:#7c3aed;--purple-50:#f5f3ff;
+      --slate-900:#0f172a;--slate-800:#1e293b;--slate-700:#334155;
+      --slate-600:#475569;--slate-500:#64748b;--slate-400:#94a3b8;
+      --slate-300:#cbd5e1;--slate-200:#e2e8f0;--slate-100:#f1f5f9;--slate-50:#f8fafc;
+      --white:#ffffff;
+      --green:#059669;--green-dark:#047857;--green-bg:#d1fae5;--green-border:#6ee7b7;
+      --red:#dc2626;--red-dark:#b91c1c;--red-bg:#fee2e2;--red-border:#fca5a5;
+      --gold:#d97706;--gold-bg:#fef3c7;--gold-border:#fcd34d;
+      --purple-bg:#ede9fe;--purple-border:#c4b5fd;
+      --poppins:'Poppins',sans-serif;--inter:'Inter',sans-serif;
+      --shadow-sm:0 1px 3px rgba(15,31,92,.07);
+      --shadow:0 4px 16px rgba(15,31,92,.09);
+      --shadow-lg:0 12px 40px rgba(15,31,92,.13);
+      --sidebar-w:252px;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html{scroll-behavior:smooth;}
+    body{font-family:var(--inter);background:var(--slate-50);color:var(--slate-700);min-height:100vh;overflow-x:hidden;}
+    ::-webkit-scrollbar{width:5px;height:5px;}
+    ::-webkit-scrollbar-track{background:var(--slate-100);}
+    ::-webkit-scrollbar-thumb{background:var(--blue-300,#93c5fd);border-radius:3px;}
+
+    /* ── LOADING ── */
+    #loadScreen{position:fixed;inset:0;background:#fff;z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1rem;}
+    .loader-mark{width:120px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--blue-700),var(--purple-500));display:flex;align-items:center;justify-content:center;padding:8px 14px;animation:breathe 1.4s ease-in-out infinite;box-shadow:0 4px 16px rgba(30,58,138,.3);overflow:hidden;}
+    .loader-mark img{width:100%;height:100%;object-fit:contain;display:block;}
+    .loader-txt{font-size:.75rem;color:var(--slate-400);letter-spacing:.08em;text-transform:uppercase;}
+    @keyframes breathe{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.7;transform:scale(.95)}}
+
+    /* ── ACCESS DENIED ── */
+    #accessDenied{display:none;align-items:center;justify-content:flex-start;min-height:100vh;flex-direction:column;gap:1rem;padding:3rem 1.5rem;overflow-y:auto;}
+    .denied-icon{width:64px;height:64px;border-radius:50%;background:var(--red-bg);display:flex;align-items:center;justify-content:center;margin:0 auto;}
+    .denied-icon svg{width:28px;height:28px;fill:none;stroke:var(--red);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+    .denied-title{font-family:var(--poppins);font-size:1.5rem;font-weight:700;color:var(--blue-900);}
+    .denied-body{color:var(--slate-500);font-size:.9rem;max-width:380px;line-height:1.7;}
+    .denied-sub{font-size:.78rem;color:var(--slate-400);background:var(--slate-100);border:1px solid var(--slate-200);border-radius:8px;padding:.75rem 1.2rem;max-width:480px;line-height:1.7;font-family:var(--inter);}
+    .denied-sub code{background:var(--slate-200);padding:.1rem .4rem;border-radius:3px;font-size:.75rem;}
+    .btn-denied{padding:.65rem 1.5rem;background:var(--blue-700);color:#fff;border-radius:8px;text-decoration:none;font-size:.85rem;font-weight:600;transition:background .2s;}
+    .btn-denied:hover{background:var(--blue-800);}
+    .denied-steps{display:flex;flex-direction:column;gap:.75rem;max-width:560px;width:100%;text-align:left;}
+    .denied-step{display:flex;gap:1rem;align-items:flex-start;background:var(--white);border:1px solid var(--slate-200);border-radius:10px;padding:1rem 1.2rem;}
+    .denied-step-num{width:26px;height:26px;border-radius:50%;background:var(--blue-700);color:#fff;font-size:.75rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+    .denied-step-text{font-size:.84rem;color:var(--slate-600);line-height:1.65;}
+    .denied-step-text strong{color:var(--blue-900);}
+    .denied-step-text a{color:var(--blue-600);text-decoration:none;font-weight:500;}
+    .denied-step-text a:hover{text-decoration:underline;}
+    .denied-step-text code{background:var(--slate-100);border:1px solid var(--slate-200);padding:.1rem .4rem;border-radius:4px;font-size:.78rem;color:var(--blue-800);font-family:monospace;}
+
+    /* ── LAYOUT ── */
+    .admin-layout{display:flex;min-height:100vh;}
+
+    /* ── SIDEBAR ── */
+    .admin-sidebar{
+      width:var(--sidebar-w);flex-shrink:0;background:var(--blue-900);
+      display:flex;flex-direction:column;
+      position:sticky;top:0;height:100vh;overflow-y:auto;
+    }
+    .sb-brand{padding:1.4rem 1.2rem;border-bottom:1px solid rgba(255,255,255,.07);}
+    .sb-brand-mark{width:100%;height:42px;border-radius:9px;background:linear-gradient(135deg,var(--blue-600),var(--purple-500));overflow:hidden;display:flex;align-items:center;justify-content:center;margin-bottom:.75rem;padding:6px 14px;box-shadow:0 2px 10px rgba(0,0,0,.25);}
+    .sb-brand-mark img{width:100%;height:100%;object-fit:contain;display:block;}
+    .sb-brand-tag{font-size:.58rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:.15rem;}
+    .sb-brand-name{font-family:var(--poppins);font-size:.82rem;font-weight:700;color:rgba(255,255,255,.9);}
+
+    /* Portal status pill in sidebar */
+    .sb-portal-status{
+      margin:.9rem 1.2rem 0;
+      padding:.5rem .9rem;
+      border-radius:7px;
+      display:flex;align-items:center;justify-content:space-between;
+      font-size:.72rem;font-weight:600;
+      cursor:pointer;transition:all .2s;
+      border:1px solid rgba(255,255,255,.1);
+    }
+    .sb-portal-status.open{background:rgba(5,150,105,.15);color:#6ee7b7;border-color:rgba(110,231,183,.2);}
+    .sb-portal-status.closed{background:rgba(220,38,38,.12);color:#fca5a5;border-color:rgba(252,165,165,.2);}
+    .sb-ps-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+    .sb-portal-status.open .sb-ps-dot{background:#6ee7b7;}
+    .sb-portal-status.closed .sb-ps-dot{background:#fca5a5;}
+    .sb-ps-label{display:flex;align-items:center;gap:6px;}
+    .sb-ps-action{font-size:.62rem;opacity:.6;}
+
+    .sb-nav{padding:1rem .8rem;flex:1;}
+    .sb-section-label{font-size:.58rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.28);padding:0 .6rem;margin-bottom:.5rem;margin-top:1rem;}
+    .sb-section-label:first-child{margin-top:0;}
+    .sb-link{
+      display:flex;align-items:center;gap:.65rem;
+      padding:.58rem .65rem;border-radius:7px;cursor:pointer;
+      color:rgba(255,255,255,.55);font-size:.82rem;font-weight:500;
+      transition:all .15s;text-decoration:none;margin-bottom:1px;
+      border:none;background:none;width:100%;text-align:left;font-family:var(--inter);
+    }
+    .sb-link:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.85);}
+    .sb-link.active{background:rgba(255,255,255,.1);color:#fff;}
+    .sb-link svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+    .sb-badge{margin-left:auto;background:rgba(255,255,255,.12);color:rgba(255,255,255,.7);font-size:.62rem;font-weight:700;padding:.1rem .45rem;border-radius:50px;min-width:18px;text-align:center;}
+    .sb-badge.green{background:rgba(5,150,105,.3);color:#6ee7b7;}
+    .sb-badge.gold{background:rgba(217,119,6,.3);color:#fcd34d;}
+    .sb-badge.red{background:rgba(220,38,38,.3);color:#fca5a5;}
+    .sb-badge.blue{background:rgba(59,93,222,.4);color:#bfdbfe;}
+
+    .sb-bottom{padding:1rem .8rem;border-top:1px solid rgba(255,255,255,.07);}
+    .sb-user{display:flex;align-items:center;gap:.65rem;padding:.4rem .5rem;margin-bottom:.6rem;}
+    .sb-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--blue-500),var(--purple-500));display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:#fff;flex-shrink:0;}
+    .sb-user-name{font-size:.78rem;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .sb-user-role{font-size:.62rem;color:rgba(255,255,255,.35);}
+    .btn-signout-sb{width:100%;padding:.46rem;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);color:rgba(255,255,255,.5);border-radius:6px;font-size:.74rem;cursor:pointer;font-family:var(--inter);transition:all .2s;}
+    .btn-signout-sb:hover{background:rgba(255,255,255,.1);color:#fff;}
+
+    /* ── MAIN ── */
+    .admin-main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;}
+
+    /* TOPBAR */
+    .admin-topbar{
+      height:60px;background:var(--white);border-bottom:1px solid var(--slate-200);
+      display:flex;align-items:center;justify-content:space-between;
+      padding:0 1.75rem;flex-shrink:0;gap:1rem;position:sticky;top:0;z-index:100;
+    }
+    .topbar-left{display:flex;align-items:center;gap:.6rem;}
+    .topbar-title{font-family:var(--poppins);font-size:.95rem;font-weight:700;color:var(--blue-900);}
+    .topbar-sub{font-size:.72rem;color:var(--slate-400);margin-top:.08rem;}
+    .topbar-actions{display:flex;align-items:center;gap:.6rem;}
+
+    /* Buttons */
+    .btn{display:inline-flex;align-items:center;gap:6px;padding:.42rem 1rem;border-radius:7px;font-size:.8rem;font-weight:600;cursor:pointer;font-family:var(--inter);transition:all .18s;border:1.5px solid transparent;white-space:nowrap;}
+    .btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+    .btn-ghost{background:transparent;border-color:var(--slate-200);color:var(--slate-600);}
+    .btn-ghost:hover{border-color:var(--blue-400);color:var(--blue-700);background:var(--blue-50);}
+    .btn-primary{background:var(--blue-700);border-color:var(--blue-700);color:#fff;}
+    .btn-primary:hover{background:var(--blue-800);border-color:var(--blue-800);transform:translateY(-1px);box-shadow:0 3px 12px rgba(30,58,138,.25);}
+    .btn-success{background:var(--green-bg);border-color:var(--green-border);color:var(--green);}
+    .btn-success:hover{background:#bbf7d0;border-color:var(--green);}
+    .btn-danger{background:var(--red-bg);border-color:var(--red-border);color:var(--red);}
+    .btn-danger:hover{background:#fecaca;border-color:var(--red);}
+    .btn-gold{background:var(--gold-bg);border-color:var(--gold-border);color:var(--gold);}
+    .btn-gold:hover{background:#fef0c0;border-color:var(--gold);}
+    .btn-sm{padding:.3rem .7rem;font-size:.75rem;}
+
+    /* CONTENT */
+    .admin-content{flex:1;overflow-y:auto;}
+    .view{display:none;padding:1.75rem;}
+    .view.active{display:block;}
+
+    /* ── OVERVIEW ── */
+    .stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.9rem;margin-bottom:1.5rem;}
+    .stat-card{background:var(--white);border:1px solid var(--slate-200);border-radius:12px;padding:1.1rem 1.2rem;transition:box-shadow .2s,transform .2s;cursor:default;}
+    .stat-card:hover{box-shadow:var(--shadow);transform:translateY(-2px);}
+    .stat-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:.75rem;flex-shrink:0;}
+    .stat-icon svg{width:18px;height:18px;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+    .stat-icon.blue{background:var(--blue-50);}     .stat-icon.blue svg{stroke:var(--blue-600);}
+    .stat-icon.green{background:var(--green-bg);}   .stat-icon.green svg{stroke:var(--green);}
+    .stat-icon.gold{background:var(--gold-bg);}     .stat-icon.gold svg{stroke:var(--gold);}
+    .stat-icon.red{background:var(--red-bg);}       .stat-icon.red svg{stroke:var(--red);}
+    .stat-icon.purple{background:var(--purple-bg);} .stat-icon.purple svg{stroke:var(--purple-500);}
+    .stat-num{font-family:var(--poppins);font-size:1.8rem;font-weight:800;color:var(--blue-900);line-height:1;}
+    .stat-label{font-size:.7rem;color:var(--slate-500);margin-top:.25rem;font-weight:500;letter-spacing:.02em;}
+    .stat-delta{font-size:.68rem;margin-top:.4rem;}
+    .stat-delta.up{color:var(--green);}
+    .stat-delta.down{color:var(--red);}
+    .stat-delta.neutral{color:var(--slate-400);}
+
+    /* Progress bar */
+    .progress-bar{height:4px;background:var(--slate-100);border-radius:2px;overflow:hidden;margin-top:.5rem;}
+    .progress-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--blue-600),var(--purple-500));transition:width .8s ease;}
+
+    /* Overview bottom grid */
+    .overview-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:1.2rem;margin-bottom:1.2rem;}
+    .overview-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.2rem;}
+    .chart-card{background:var(--white);border:1px solid var(--slate-200);border-radius:12px;padding:1.4rem;}
+    .chart-title{font-family:var(--poppins);font-size:.85rem;font-weight:700;color:var(--blue-900);margin-bottom:1.1rem;}
+    .chart-sub{font-size:.72rem;color:var(--slate-400);margin-top:.15rem;}
+
+    /* Bar chart */
+    .bar-chart{display:flex;flex-direction:column;gap:.6rem;}
+    .bar-row{display:flex;align-items:center;gap:.65rem;}
+    .bar-label{font-size:.73rem;color:var(--slate-600);font-weight:500;min-width:130px;flex-shrink:0;}
+    .bar-track{flex:1;height:7px;background:var(--slate-100);border-radius:4px;overflow:hidden;}
+    .bar-fill{height:100%;background:linear-gradient(90deg,var(--blue-600),var(--purple-500));border-radius:4px;transition:width .8s ease;}
+    .bar-fill.green{background:linear-gradient(90deg,var(--green),#34d399);}
+    .bar-fill.gold{background:linear-gradient(90deg,var(--gold),#fbbf24);}
+    .bar-count{font-size:.7rem;font-weight:700;color:var(--slate-500);min-width:22px;text-align:right;}
+
+    /* Donut */
+    .donut-wrap{display:flex;flex-direction:column;align-items:center;gap:.9rem;}
+    .donut-legend{width:100%;display:flex;flex-direction:column;gap:.45rem;}
+    .legend-row{display:flex;align-items:center;gap:.55rem;font-size:.75rem;cursor:pointer;padding:.2rem 0;border-radius:4px;transition:background .15s;}
+    .legend-row:hover{background:var(--slate-50);}
+    .legend-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+    .legend-label{flex:1;color:var(--slate-600);font-weight:500;}
+    .legend-count{font-weight:700;color:var(--blue-900);}
+    .legend-pct{font-size:.68rem;color:var(--slate-400);min-width:30px;text-align:right;}
+
+    /* Timeline */
+    .timeline{display:flex;flex-direction:column;}
+    .tl-item{display:flex;gap:.9rem;align-items:flex-start;padding:.7rem 0;border-bottom:1px solid var(--slate-100);}
+    .tl-item:last-child{border-bottom:none;}
+    .tl-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+    .tl-dot.done{background:var(--green);}
+    .tl-dot.current{background:var(--blue-500);box-shadow:0 0 0 3px rgba(59,93,222,.2);}
+    .tl-dot.upcoming{background:var(--slate-200);}
+    .tl-date{font-size:.72rem;color:var(--slate-400);font-weight:500;min-width:52px;flex-shrink:0;padding-top:2px;}
+    .tl-title{font-size:.83rem;font-weight:600;color:var(--blue-900);}
+    .tl-sub{font-size:.72rem;color:var(--slate-400);margin-top:.1rem;}
+
+    /* Deadline countdown */
+    .deadline-card{background:linear-gradient(135deg,var(--blue-900),var(--blue-800));border-radius:12px;padding:1.4rem;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+    .deadline-left{}
+    .deadline-eyebrow{font-size:.62rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:.4rem;}
+    .deadline-date{font-family:var(--poppins);font-size:1.15rem;font-weight:700;color:#fff;margin-bottom:.25rem;}
+    .deadline-sub{font-size:.75rem;color:rgba(255,255,255,.5);}
+    .countdown-boxes{display:flex;gap:.5rem;}
+    .cd-box{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:.55rem .7rem;text-align:center;min-width:52px;}
+    .cd-num{font-family:var(--poppins);font-size:1.3rem;font-weight:800;color:#fff;line-height:1;}
+    .cd-unit{font-size:.58rem;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.08em;margin-top:.2rem;}
+
+    /* ── COMPETITION CONTROLS ── */
+    .controls-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-bottom:1.2rem;}
+    .control-card{background:var(--white);border:1px solid var(--slate-200);border-radius:12px;padding:1.4rem;}
+    .control-title{font-family:var(--poppins);font-size:.85rem;font-weight:700;color:var(--blue-900);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem;}
+    .control-title svg{width:15px;height:15px;fill:none;stroke:var(--blue-500);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+
+    /* Toggle switch */
+    .toggle-row{display:flex;align-items:center;justify-content:space-between;padding:.8rem 0;border-bottom:1px solid var(--slate-100);}
+    .toggle-row:last-child{border-bottom:none;padding-bottom:0;}
+    .toggle-label{font-size:.83rem;font-weight:600;color:var(--slate-700);}
+    .toggle-desc{font-size:.72rem;color:var(--slate-400);margin-top:.15rem;}
+    .toggle{position:relative;width:38px;height:21px;flex-shrink:0;}
+    .toggle input{opacity:0;width:0;height:0;}
+    .slider{position:absolute;top:0;left:0;right:0;bottom:0;background:var(--slate-300);border-radius:21px;cursor:pointer;transition:.25s;}
+    .slider:before{content:'';position:absolute;width:15px;height:15px;border-radius:50%;background:#fff;left:3px;top:3px;transition:.25s;box-shadow:0 1px 4px rgba(0,0,0,.2);}
+    .toggle input:checked+.slider{background:var(--blue-600);}
+    .toggle input:checked+.slider:before{transform:translateX(17px);}
+
+    /* Deadline input */
+    .deadline-input-group{display:flex;gap:.6rem;align-items:flex-end;margin-top:.6rem;}
+    .deadline-input-group input[type="datetime-local"]{flex:1;padding:.55rem .9rem;border:1.5px solid var(--slate-200);border-radius:8px;font-family:var(--inter);font-size:.83rem;color:var(--slate-700);outline:none;transition:border-color .2s;}
+    .deadline-input-group input[type="datetime-local"]:focus{border-color:var(--blue-500);}
+    .form-label{font-size:.72rem;font-weight:600;color:var(--slate-500);margin-bottom:.35rem;letter-spacing:.03em;}
+
+    /* Email composer */
+    .email-to-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.9rem;}
+    .to-tab{padding:.32rem .8rem;border-radius:6px;font-size:.75rem;font-weight:600;cursor:pointer;border:1.5px solid var(--slate-200);background:var(--white);color:var(--slate-600);transition:all .15s;font-family:var(--inter);}
+    .to-tab:hover{border-color:var(--blue-400);color:var(--blue-700);}
+    .to-tab.active{background:var(--blue-50);border-color:var(--blue-400);color:var(--blue-700);}
+    .template-select{width:100%;padding:.55rem .9rem;border:1.5px solid var(--slate-200);border-radius:8px;font-family:var(--inter);font-size:.83rem;color:var(--slate-600);outline:none;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2394a3b8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .75rem center;padding-right:2rem;transition:border-color .2s;}
+    .template-select:focus{border-color:var(--blue-500);}
+    .email-input{width:100%;padding:.55rem .9rem;border:1.5px solid var(--slate-200);border-radius:8px;font-family:var(--inter);font-size:.83rem;color:var(--slate-700);outline:none;transition:border-color .2s;}
+    .email-input:focus{border-color:var(--blue-500);}
+    .email-textarea{width:100%;padding:.7rem .9rem;border:1.5px solid var(--slate-200);border-radius:8px;font-family:var(--inter);font-size:.83rem;color:var(--slate-700);outline:none;resize:vertical;min-height:130px;line-height:1.65;transition:border-color .2s;}
+    .email-textarea:focus{border-color:var(--blue-500);}
+    .form-group{margin-bottom:.9rem;}
+
+    /* Email log */
+    .email-log-item{display:flex;align-items:flex-start;justify-content:space-between;padding:.85rem 0;border-bottom:1px solid var(--slate-100);gap:1rem;}
+    .email-log-item:last-child{border-bottom:none;}
+    .log-title{font-size:.83rem;font-weight:600;color:var(--blue-900);}
+    .log-meta{font-size:.72rem;color:var(--slate-400);margin-top:.15rem;}
+
+    /* ── APPLICATIONS TABLE ── */
+    .filter-bar{display:flex;align-items:center;gap:.65rem;margin-bottom:1.1rem;flex-wrap:wrap;}
+    .search-wrap{position:relative;flex:1;min-width:200px;}
+    .search-wrap svg{position:absolute;left:.8rem;top:50%;transform:translateY(-50%);width:14px;height:14px;fill:none;stroke:var(--slate-400);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;}
+    .search-input{width:100%;padding:.55rem .9rem .55rem 2.2rem;background:var(--white);border:1.5px solid var(--slate-200);border-radius:8px;font-family:var(--inter);font-size:.83rem;color:var(--slate-700);outline:none;transition:border-color .2s;}
+    .search-input:focus{border-color:var(--blue-500);}
+    .filter-select{padding:.53rem .9rem;background:var(--white);border:1.5px solid var(--slate-200);border-radius:8px;font-family:var(--inter);font-size:.8rem;color:var(--slate-600);outline:none;cursor:pointer;appearance:none;padding-right:2rem;background-image:url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2394a3b8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .7rem center;transition:border-color .2s;}
+    .filter-select:focus{border-color:var(--blue-500);}
+
+    .table-card{background:var(--white);border:1px solid var(--slate-200);border-radius:12px;overflow:hidden;box-shadow:var(--shadow-sm);}
+    .table-toolbar{padding:1rem 1.4rem;border-bottom:1px solid var(--slate-100);display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;}
+    .table-toolbar-left{display:flex;align-items:center;gap:.75rem;}
+    .table-title{font-family:var(--poppins);font-size:.85rem;font-weight:700;color:var(--blue-900);}
+    .table-count{font-size:.73rem;color:var(--slate-400);background:var(--slate-100);padding:.15rem .6rem;border-radius:20px;}
+
+    table{width:100%;border-collapse:collapse;}
+    thead th{padding:.65rem 1.1rem;background:var(--slate-50);text-align:left;font-size:.65rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--slate-500);border-bottom:1px solid var(--slate-200);white-space:nowrap;}
+    thead th:first-child{padding-left:1.4rem;}
+    tbody tr{border-bottom:1px solid var(--slate-100);transition:background .1s;cursor:pointer;}
+    tbody tr:last-child{border-bottom:none;}
+    tbody tr:hover{background:var(--slate-50);}
+    tbody td{padding:.85rem 1.1rem;font-size:.82rem;color:var(--slate-700);vertical-align:middle;}
+    tbody td:first-child{padding-left:1.4rem;}
+
+    /* Checkbox */
+    .row-check{width:16px;height:16px;cursor:pointer;accent-color:var(--blue-600);}
+
+    .td-name{font-weight:600;color:var(--blue-900);}
+    .td-sub{font-size:.7rem;color:var(--slate-400);margin-top:.12rem;}
+    .td-track{font-size:.68rem;background:var(--blue-50);color:var(--blue-600);border:1px solid var(--blue-100);padding:.18rem .55rem;border-radius:4px;font-weight:700;letter-spacing:.04em;display:inline-block;white-space:nowrap;}
+
+    /* Status pills */
+    .sp{display:inline-flex;align-items:center;gap:4px;padding:.22rem .7rem;border-radius:50px;font-size:.7rem;font-weight:700;letter-spacing:.04em;white-space:nowrap;}
+    .sp::before{content:'';width:5px;height:5px;border-radius:50%;}
+    .sp-submitted{background:var(--blue-50);color:var(--blue-600);border:1px solid var(--blue-100);}
+    .sp-submitted::before{background:var(--blue-500);}
+    .sp-accepted{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border);}
+    .sp-accepted::before{background:var(--green);}
+    .sp-rejected{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border);}
+    .sp-rejected::before{background:var(--red);}
+    .sp-waitlisted{background:var(--gold-bg);color:var(--gold);border:1px solid var(--gold-border);}
+    .sp-waitlisted::before{background:var(--gold);}
+    .sp-draft{background:var(--slate-100);color:var(--slate-500);border:1px solid var(--slate-200);}
+    .sp-draft::before{background:var(--slate-400);}
+
+    .td-actions{display:flex;gap:.35rem;align-items:center;}
+    .empty-table{padding:3.5rem;text-align:center;color:var(--slate-400);font-size:.86rem;}
+
+    /* Bulk action bar */
+    .bulk-bar{
+      position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(80px);
+      background:var(--slate-900);color:#fff;border-radius:12px;
+      padding:.75rem 1.25rem;display:flex;align-items:center;gap:.75rem;
+      box-shadow:0 8px 32px rgba(0,0,0,.25);z-index:200;
+      transition:transform .3s ease;white-space:nowrap;
+    }
+    .bulk-bar.visible{transform:translateX(-50%) translateY(0);}
+    .bulk-count{font-size:.82rem;font-weight:700;}
+    .bulk-divider{width:1px;height:20px;background:rgba(255,255,255,.15);}
+    .bulk-btn{padding:.35rem .85rem;border-radius:7px;font-size:.76rem;font-weight:700;cursor:pointer;border:none;font-family:var(--inter);transition:all .15s;}
+    .bulk-btn.accept{background:var(--green-bg);color:var(--green);}
+    .bulk-btn.waitlist{background:var(--gold-bg);color:var(--gold);}
+    .bulk-btn.reject{background:var(--red-bg);color:var(--red);}
+    .bulk-btn.clear{background:rgba(255,255,255,.1);color:rgba(255,255,255,.7);}
+
+    /* ── MODAL ── */
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(15,31,92,.38);z-index:1000;align-items:flex-start;justify-content:center;padding:2rem 1rem;overflow-y:auto;}
+    .modal-overlay.open{display:flex;}
+    .modal{background:var(--white);border-radius:16px;width:100%;max-width:820px;box-shadow:var(--shadow-lg);animation:slideUp .22s ease;margin:auto;}
+    @keyframes slideUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+    .modal-header{padding:1.4rem 1.7rem;border-bottom:1px solid var(--slate-200);display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;}
+    .modal-title{font-family:var(--poppins);font-size:1.05rem;font-weight:700;color:var(--blue-900);}
+    .modal-sub{font-size:.76rem;color:var(--slate-400);margin-top:.2rem;}
+    .modal-close{width:30px;height:30px;border-radius:7px;background:var(--slate-100);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .2s;}
+    .modal-close:hover{background:var(--slate-200);}
+    .modal-close svg{width:14px;height:14px;fill:none;stroke:var(--slate-600);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+    .modal-tabs{display:flex;gap:0;border-bottom:1px solid var(--slate-200);padding:0 1.7rem;}
+    .modal-tab{padding:.7rem 1rem;font-size:.8rem;font-weight:600;color:var(--slate-400);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;}
+    .modal-tab.active{color:var(--blue-700);border-bottom-color:var(--blue-600);}
+    .modal-tab-panel{display:none;}
+    .modal-tab-panel.active{display:block;}
+    .modal-body{padding:1.6rem 1.7rem;max-height:60vh;overflow-y:auto;}
+    .modal-footer{padding:1.1rem 1.7rem;border-top:1px solid var(--slate-200);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;}
+    .modal-status-row{display:flex;align-items:center;gap:.6rem;}
+    .modal-actions{display:flex;gap:.5rem;flex-wrap:wrap;}
+
+    /* App detail */
+    .app-section{margin-bottom:1.6rem;}
+    .app-section-title{font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue-500);margin-bottom:.7rem;display:flex;align-items:center;gap:8px;}
+    .app-section-title::after{content:'';flex:1;height:1px;background:var(--slate-200);}
+    .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;}
+    .detail-row{display:flex;flex-direction:column;padding:.55rem .8rem;background:var(--slate-50);border-radius:7px;}
+    .detail-key{font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--slate-400);margin-bottom:.2rem;}
+    .detail-val{font-size:.84rem;color:var(--slate-700);font-weight:500;}
+    .essay-block{background:var(--slate-50);border:1px solid var(--slate-200);border-radius:9px;padding:.95rem 1.05rem;margin-bottom:.65rem;}
+    .essay-label{font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue-500);margin-bottom:.5rem;}
+    .essay-text{font-size:.83rem;color:var(--slate-600);line-height:1.75;white-space:pre-wrap;}
+    .admin-note-wrap{margin-top:1.2rem;}
+    .admin-note-label{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--slate-500);margin-bottom:.45rem;}
+    .admin-note-input{width:100%;padding:.65rem .9rem;background:var(--white);border:1.5px solid var(--slate-200);border-radius:8px;font-family:var(--inter);font-size:.83rem;color:var(--slate-700);outline:none;resize:vertical;min-height:75px;transition:border-color .2s;}
+    .admin-note-input:focus{border-color:var(--blue-500);}
+
+    /* Score card */
+    .score-card{background:var(--slate-50);border:1px solid var(--slate-200);border-radius:9px;padding:1rem;}
+    .score-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem;}
+    .score-label{font-size:.78rem;color:var(--slate-600);font-weight:500;}
+    .score-stars{display:flex;gap:3px;}
+    .star{width:18px;height:18px;cursor:pointer;color:var(--slate-300);transition:color .1s;}
+    .star.filled{color:var(--gold);}
+    .score-total{margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--slate-200);display:flex;justify-content:space-between;align-items:center;}
+    .score-total-label{font-size:.75rem;font-weight:700;color:var(--slate-600);}
+    .score-total-val{font-family:var(--poppins);font-size:1.2rem;font-weight:800;color:var(--blue-900);}
+    .score-total-max{font-size:.72rem;color:var(--slate-400);}
+
+    /* Comparison (applicant navigator) */
+    .nav-prev-next{display:flex;gap:.4rem;}
+
+    /* ── TOAST ── */
+    .toast{position:fixed;bottom:1.75rem;right:1.75rem;z-index:3000;background:var(--slate-900);color:#fff;padding:.7rem 1.2rem;border-radius:10px;font-size:.82rem;font-weight:500;box-shadow:var(--shadow-lg);transform:translateY(20px);opacity:0;transition:all .3s;pointer-events:none;display:flex;align-items:center;gap:7px;max-width:320px;}
+    .toast.show{transform:translateY(0);opacity:1;}
+    .toast.success{background:var(--green);}
+    .toast.error{background:var(--red);}
+    .toast.info{background:var(--blue-700);}
+    .toast svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+
+    /* ── CONFIRM DIALOG ── */
+    .confirm-overlay{display:none;position:fixed;inset:0;background:rgba(15,31,92,.4);z-index:2000;align-items:center;justify-content:center;}
+    .confirm-overlay.open{display:flex;}
+    .confirm-box{background:var(--white);border-radius:14px;padding:1.75rem;max-width:400px;width:90%;box-shadow:var(--shadow-lg);animation:slideUp .2s ease;}
+    .confirm-title{font-family:var(--poppins);font-size:.95rem;font-weight:700;color:var(--blue-900);margin-bottom:.4rem;}
+    .confirm-body{font-size:.84rem;color:var(--slate-500);line-height:1.65;margin-bottom:1.25rem;}
+    .confirm-actions{display:flex;gap:.6rem;justify-content:flex-end;}
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:1180px){.stats-grid{grid-template-columns:repeat(3,1fr);}  .overview-grid{grid-template-columns:1fr;} .overview-grid-3{grid-template-columns:1fr 1fr;}}
+    @media(max-width:900px){.admin-sidebar{display:none;}.stats-grid{grid-template-columns:1fr 1fr;}.controls-grid{grid-template-columns:1fr;}}
+    @media(max-width:600px){.stats-grid{grid-template-columns:1fr;}.detail-grid{grid-template-columns:1fr;}.view{padding:1rem;}}
+  </style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loadScreen">
+  <div class="loader-mark"><img src="assets/logo.png" alt="COMPASS" onerror="this.parentElement.innerHTML='<span style=\'font-family:Poppins;font-size:1rem;font-weight:800;color:#fff;letter-spacing:.06em\'>COMPASS</span>'" /></div>
+  <div class="loader-txt">Loading admin panel…</div>
+</div>
+
+<!-- ACCESS DENIED -->
+<div id="accessDenied">
+  <div class="denied-icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+  <div class="denied-title" id="deniedTitle">Access Restricted</div>
+  <p class="denied-body" id="deniedBody">You are not authorized to access the admin dashboard. Follow the one-time setup steps below to grant yourself admin access.</p>
+  <div class="denied-steps">
+    <div class="denied-step"><div class="denied-step-num">1</div><div class="denied-step-text"><strong>Sign in to your account first</strong> , make sure you're logged in via <a href="portal.html">portal.html</a> with the organizer email.</div></div>
+    <div class="denied-step"><div class="denied-step-num">2</div><div class="denied-step-text"><strong>Open Firebase Console</strong> → <a href="https://console.firebase.google.com/project/compass-physics/firestore" target="_blank">Firestore Database</a></div></div>
+    <div class="denied-step"><div class="denied-step-num">3</div><div class="denied-step-text"><strong>Create a collection called <code>admins</code></strong> , click "Start collection", set Collection ID to <code>admins</code>.</div></div>
+    <div class="denied-step"><div class="denied-step-num">4</div><div class="denied-step-text"><strong>Add your UID as document ID</strong> , Firebase Console → Authentication → Users → copy your UID. Add field: <code>role</code> = <code>admin</code></div></div>
+    <div class="denied-step"><div class="denied-step-num">5</div><div class="denied-step-text"><strong>Refresh this page</strong> , you will be granted access automatically.</div></div>
+  </div>
+  <a href="portal.html" class="btn-denied">← Back to Portal</a>
+</div>
+
+<!-- ═══════════ ADMIN LAYOUT ═══════════ -->
+<div class="admin-layout" id="adminLayout" style="display:none">
+
+  <!-- SIDEBAR -->
+  <aside class="admin-sidebar">
+    <div class="sb-brand">
+      <div class="sb-brand-mark"><img src="assets/logo.png" alt="COMPASS" onerror="this.parentElement.innerHTML='<span style=\'font-family:Poppins;font-size:.9rem;font-weight:800;color:#fff;letter-spacing:.06em\'>COMPASS</span>'" /></div>
+      <div class="sb-brand-tag">Admin Dashboard</div>
+      <div class="sb-brand-name">Physics Club · Oct. STEM</div>
+    </div>
+
+    <!-- Portal live status toggle -->
+    <div class="sb-portal-status open" id="portalStatusPill" onclick="togglePortalFromSidebar()">
+      <div class="sb-ps-label">
+        <div class="sb-ps-dot"></div>
+        <span id="portalStatusLabel">Applications Open</span>
+      </div>
+      <span class="sb-ps-action">Toggle →</span>
+    </div>
+
+    <nav class="sb-nav">
+      <div class="sb-section-label">Main</div>
+      <button class="sb-link active" onclick="showView('overview',this)">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Overview
+      </button>
+      <button class="sb-link" onclick="showView('applications',this)">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        All Applications
+        <span class="sb-badge" id="sbAll">0</span>
+      </button>
+
+      <div class="sb-section-label">By Status</div>
+      <button class="sb-link" onclick="showView('applications',this,'submitted')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Pending Review
+        <span class="sb-badge blue" id="sbPending">0</span>
+      </button>
+      <button class="sb-link" onclick="showView('applications',this,'accepted')">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        Accepted
+        <span class="sb-badge green" id="sbAccepted">0</span>
+      </button>
+      <button class="sb-link" onclick="showView('applications',this,'waitlisted')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Waitlisted
+        <span class="sb-badge gold" id="sbWaitlisted">0</span>
+      </button>
+      <button class="sb-link" onclick="showView('applications',this,'rejected')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        Rejected
+        <span class="sb-badge red" id="sbRejected">0</span>
+      </button>
+
+      <div class="sb-section-label">Tools</div>
+      <button class="sb-link" onclick="showView('controls',this)">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>
+        Competition Controls
+      </button>
+      <button class="sb-link" id="sbEmailLink" onclick="showView('email',this)">
+        <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        Email Applicants
+      </button>
+    </nav>
+
+    <div class="sb-bottom">
+      <div class="sb-user">
+        <div class="sb-avatar" id="sbAvatar">A</div>
+        <div>
+          <div class="sb-user-name" id="sbName">Admin</div>
+          <div class="sb-user-role">Organizer · Physics Club</div>
+        </div>
+      </div>
+      <button class="btn-signout-sb" id="signOutBtn">Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="admin-main">
+
+    <!-- TOPBAR -->
+    <div class="admin-topbar">
+      <div class="topbar-left">
+        <div>
+          <div class="topbar-title" id="topbarTitle">Overview</div>
+          <div class="topbar-sub">COMPASS 2026 · Physics Club, October STEM School</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost" onclick="exportCSV()">
+          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export CSV
+        </button>
+        <button class="btn btn-ghost" onclick="loadApplications()">
+          <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+          Refresh
+        </button>
+        <button class="btn btn-primary" onclick="showView('email', document.getElementById('sbEmailLink'))">
+          <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          Send Email
+        </button>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="admin-content">
+
+      <!-- ══ OVERVIEW ══ -->
+      <div class="view active" id="view-overview">
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon blue"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div>
+            <div class="stat-num" id="statTotal">0</div>
+            <div class="stat-label">Total Applicants</div>
+            <div class="stat-delta neutral" id="statTotalDelta">,</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon blue"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+            <div class="stat-num" id="statPending">0</div>
+            <div class="stat-label">Pending Review</div>
+            <div class="progress-bar"><div class="progress-fill" id="pendingBar" style="width:0%"></div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div class="stat-num" id="statAccepted">0</div>
+            <div class="stat-label">Accepted</div>
+            <div class="stat-delta up" id="statAcceptRate">0% acceptance rate</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon gold"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+            <div class="stat-num" id="statWaitlisted">0</div>
+            <div class="stat-label">Waitlisted</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon red"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+            <div class="stat-num" id="statRejected">0</div>
+            <div class="stat-label">Rejected</div>
+          </div>
+        </div>
+
+        <!-- Deadline countdown -->
+        <div class="deadline-card" style="margin-bottom:1.2rem;" id="deadlineCard">
+          <div class="deadline-left">
+            <div class="deadline-eyebrow">Application Deadline</div>
+            <div class="deadline-date" id="deadlineDateDisplay">,</div>
+            <div class="deadline-sub" id="deadlineSubDisplay">Configure in Competition Controls</div>
+          </div>
+          <div class="countdown-boxes" id="countdownBoxes">
+            <div class="cd-box"><div class="cd-num" id="cdDays">--</div><div class="cd-unit">Days</div></div>
+            <div class="cd-box"><div class="cd-num" id="cdHours">--</div><div class="cd-unit">Hours</div></div>
+            <div class="cd-box"><div class="cd-num" id="cdMins">--</div><div class="cd-unit">Mins</div></div>
+          </div>
+        </div>
+
+        <div class="overview-grid">
+          <div class="chart-card">
+            <div class="chart-title">Applications by Track</div>
+            <div class="bar-chart" id="trackChart"></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Status Breakdown</div>
+            <div class="donut-wrap">
+              <svg id="donutSvg" width="130" height="130" viewBox="0 0 130 130"></svg>
+              <div class="donut-legend" id="donutLegend"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="overview-grid-3" style="margin-top:1.2rem;">
+          <div class="chart-card" style="grid-column:span 2;">
+            <div class="chart-title">Competition Timeline</div>
+            <div class="timeline" id="timeline"></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Review Progress</div>
+            <div id="reviewProgress"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ APPLICATIONS ══ -->
+      <div class="view" id="view-applications">
+        <div class="filter-bar">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input class="search-input" id="searchInput" placeholder="Search by name, email, school…" oninput="filterTable()">
+          </div>
+          <select class="filter-select" id="statusFilter" onchange="filterTable()">
+            <option value="">All Statuses</option>
+            <option value="submitted">Pending Review</option>
+            <option value="accepted">Accepted</option>
+            <option value="waitlisted">Waitlisted</option>
+            <option value="rejected">Rejected</option>
+            <option value="draft">Draft</option>
+          </select>
+          <select class="filter-select" id="trackFilter" onchange="filterTable()">
+            <option value="">All Tracks</option>
+            <option value="classical">Classical Physics</option>
+            <option value="mathphys">Mathematical Physics</option>
+            <option value="experimental">Experimental Design</option>
+            <option value="computational">Computational Science</option>
+            <option value="astrophysics">Astrophysics</option>
+            <option value="applied">Applied Engineering</option>
+          </select>
+          <select class="filter-select" id="gradeFilter" onchange="filterTable()">
+            <option value="">All Grades</option>
+            <option value="10">Grade 10</option>
+            <option value="11">Grade 11</option>
+            <option value="12">Grade 12</option>
+          </select>
+        </div>
+        <div class="table-card">
+          <div class="table-toolbar">
+            <div class="table-toolbar-left">
+              <div class="table-title">Applications</div>
+              <div class="table-count" id="tableCount">0 results</div>
+            </div>
+            <div style="display:flex;gap:.5rem;">
+              <button class="btn btn-ghost btn-sm" onclick="selectAll()">Select All</button>
+              <button class="btn btn-ghost btn-sm" onclick="clearSelection()">Clear</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:36px"><input type="checkbox" class="row-check" id="checkAll" onchange="toggleAll(this)"></th>
+                  <th>Applicant</th>
+                  <th>School</th>
+                  <th>Grade</th>
+                  <th>Track</th>
+                  <th>Submitted</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="appTableBody"></tbody>
+            </table>
+          </div>
+          <div class="empty-table" id="emptyTable" style="display:none">No applications found matching your filters.</div>
+        </div>
+      </div>
+
+      <!-- ══ COMPETITION CONTROLS ══ -->
+      <div class="view" id="view-controls">
+        <div class="controls-grid">
+          <div class="control-card">
+            <div class="control-title">
+              <svg viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+              Application Portal
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-label">Applications Open</div>
+                <div class="toggle-desc">When off, visitors see "Applications Closed"</div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="toggleOpen" onchange="onPortalToggle(this)"><span class="slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-label">Show Deadline Countdown</div>
+                <div class="toggle-desc">Live countdown timer on the public page</div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="toggleCountdown" checked onchange="saveToggle('showCountdown',this.checked)"><span class="slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-label">Auto-close at Deadline</div>
+                <div class="toggle-desc">Portal closes automatically when deadline passes</div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="toggleAutoClose" checked onchange="saveToggle('autoClose',this.checked)"><span class="slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-label">Accept New Registrations</div>
+                <div class="toggle-desc">Allow new accounts to be created on portal</div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="toggleRegOpen" checked onchange="saveToggle('registrationsOpen',this.checked)"><span class="slider"></span></label>
+            </div>
+          </div>
+
+          <div class="control-card">
+            <div class="control-title">
+              <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Deadline Settings
+            </div>
+            <div class="form-group">
+              <div class="form-label">Application Deadline</div>
+              <div class="deadline-input-group">
+                <input type="datetime-local" id="deadlineInput">
+                <button class="btn btn-primary btn-sm" onclick="saveDeadline()">Save</button>
+              </div>
+            </div>
+            <div class="form-group" style="margin-top:1rem;">
+              <div class="form-label">Results Announcement Date</div>
+              <div class="deadline-input-group">
+                <input type="datetime-local" id="resultsDateInput">
+                <button class="btn btn-ghost btn-sm" onclick="saveResultsDate()">Save</button>
+              </div>
+            </div>
+            <div class="form-group" style="margin-top:1rem;">
+              <div class="form-label">Competition Day</div>
+              <div class="deadline-input-group">
+                <input type="datetime-local" id="competitionDateInput">
+                <button class="btn btn-ghost btn-sm" onclick="saveCompDate()">Save</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="control-card">
+            <div class="control-title">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              Competition Info
+            </div>
+            <div class="form-group">
+              <div class="form-label">Competition Name</div>
+              <input class="email-input" id="compName" value="COMPASS 2026" style="margin-bottom:.6rem;">
+            </div>
+            <div class="form-group">
+              <div class="form-label">Contact Email (shown on public page)</div>
+              <input class="email-input" id="compEmail" placeholder="compass@physicsclub.school">
+            </div>
+            <div class="form-group">
+              <div class="form-label">Max Accepted Participants</div>
+              <input class="email-input" type="number" id="compMax" placeholder="e.g. 50">
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="saveCompInfo()">Save Changes</button>
+          </div>
+
+          <div class="control-card">
+            <div class="control-title">
+              <svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+              Firebase Connection
+            </div>
+            <div style="font-size:.82rem;display:flex;flex-direction:column;gap:.4rem;">
+              <div style="display:flex;justify-content:space-between;padding:.5rem .7rem;background:var(--slate-50);border-radius:6px;">
+                <span style="color:var(--slate-500);">Project</span>
+                <code style="font-size:.75rem;color:var(--blue-700);">compass-physics</code>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:.5rem .7rem;background:var(--slate-50);border-radius:6px;">
+                <span style="color:var(--slate-500);">Applications Collection</span>
+                <code style="font-size:.75rem;color:var(--blue-700);">applications</code>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:.5rem .7rem;background:var(--slate-50);border-radius:6px;">
+                <span style="color:var(--slate-500);">Settings Document</span>
+                <code style="font-size:.75rem;color:var(--blue-700);">settings/portal</code>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:.5rem .7rem;background:var(--green-bg);border-radius:6px;border:1px solid var(--green-border);">
+                <span style="color:var(--green);font-weight:600;">Status</span>
+                <span style="color:var(--green);font-size:.75rem;font-weight:700;" id="fbStatus">● Connected</span>
+              </div>
+            </div>
+            <button class="btn btn-ghost btn-sm" style="margin-top:.75rem;width:100%;" onclick="loadApplications()">
+              <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+              Test Connection & Refresh
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ EMAIL ══ -->
+      <div class="view" id="view-email">
+        <div class="controls-grid">
+          <div class="control-card" style="grid-column:span 2 / span 2;">
+            <div class="control-title">
+              <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              Compose Email
+            </div>
+
+            <div class="form-group">
+              <div class="form-label">Send To</div>
+              <div class="email-to-tabs" id="toTabs">
+                <button class="to-tab" onclick="selectRecipient('all',this)">All Applicants (<span id="rcAll">0</span>)</button>
+                <button class="to-tab" onclick="selectRecipient('submitted',this)">Pending Review (<span id="rcPending">0</span>)</button>
+                <button class="to-tab" onclick="selectRecipient('accepted',this)">Accepted Only (<span id="rcAccepted">0</span>)</button>
+                <button class="to-tab" onclick="selectRecipient('waitlisted',this)">Waitlisted (<span id="rcWaitlisted">0</span>)</button>
+                <button class="to-tab" onclick="selectRecipient('rejected',this)">Rejected (<span id="rcRejected">0</span>)</button>
+              </div>
+              <div id="recipientInfo" style="font-size:.75rem;color:var(--slate-400);margin-top:.35rem;">No group selected , choose above</div>
+            </div>
+
+            <div class="form-group">
+              <div class="form-label">Load Template</div>
+              <select class="template-select" onchange="loadEmailTemplate(this.value)">
+                <option value="">, Select a template ,</option>
+                <option value="confirm">Application Confirmed</option>
+                <option value="deadline">Deadline Reminder</option>
+                <option value="accepted">Acceptance Letter</option>
+                <option value="waitlisted">Waitlist Notice</option>
+                <option value="rejected">Kind Rejection</option>
+                <option value="reminder">General Reminder</option>
+                <option value="results">Results Released</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <div class="form-label">Subject Line</div>
+              <input class="email-input" id="emailSubject" placeholder="Email subject…">
+            </div>
+
+            <div class="form-group">
+              <div class="form-label" style="display:flex;justify-content:space-between;">
+                <span>Body</span>
+                <span style="font-size:.68rem;color:var(--slate-400);">Use {{name}}, {{deadline}}, {{competition}} as placeholders</span>
+              </div>
+              <textarea class="email-textarea" id="emailBody" placeholder="Write your email here…" rows="9"></textarea>
+            </div>
+
+            <div style="display:flex;gap:.6rem;align-items:center;">
+              <button class="btn btn-primary" onclick="sendEmail()">
+                <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                Send to Group
+              </button>
+              <button class="btn btn-ghost" onclick="previewEmail()">Preview</button>
+              <span style="font-size:.75rem;color:var(--slate-400);margin-left:auto;" id="emailGroupLabel">,</span>
+            </div>
+          </div>
+
+          <div class="control-card">
+            <div class="control-title">
+              <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+              Recent Sends
+            </div>
+            <div id="emailLog">
+              <div class="email-log-item">
+                <div>
+                  <div class="log-title">Application Confirmed</div>
+                  <div class="log-meta">Sent to all applicants · Session start</div>
+                </div>
+                <span class="sp sp-accepted">Sent</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="control-card">
+            <div class="control-title">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              How to Set Up EmailJS
+            </div>
+            <div style="display:flex;flex-direction:column;gap:.75rem;font-size:.8rem;color:var(--slate-600);line-height:1.65;">
+
+              <div style="padding:.7rem .9rem;background:var(--gold-bg);border:1px solid var(--gold-border);border-radius:8px;font-size:.78rem;color:var(--gold);">
+                <strong>⚠ Action required:</strong> Fill in the 3 EmailJS credentials in admin.html before sending.
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:.5rem;">
+                <div style="display:flex;gap:.75rem;align-items:flex-start;">
+                  <div style="width:20px;height:20px;border-radius:50%;background:var(--blue-700);color:#fff;font-size:.65rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">1</div>
+                  <div>Sign up free at <a href="https://www.emailjs.com" target="_blank" style="color:var(--blue-600);font-weight:600;">emailjs.com</a></div>
+                </div>
+                <div style="display:flex;gap:.75rem;align-items:flex-start;">
+                  <div style="width:20px;height:20px;border-radius:50%;background:var(--blue-700);color:#fff;font-size:.65rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">2</div>
+                  <div><strong>Add Email Service</strong> → connect Gmail or Outlook → copy the <strong>Service ID</strong></div>
+                </div>
+                <div style="display:flex;gap:.75rem;align-items:flex-start;">
+                  <div style="width:20px;height:20px;border-radius:50%;background:var(--blue-700);color:#fff;font-size:.65rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">3</div>
+                  <div><strong>Create Email Template</strong> with these variables:<br>
+                    <code style="background:var(--slate-100);padding:.1rem .35rem;border-radius:3px;font-size:.73rem;">{{to_name}}</code>
+                    <code style="background:var(--slate-100);padding:.1rem .35rem;border-radius:3px;font-size:.73rem;">{{to_email}}</code>
+                    <code style="background:var(--slate-100);padding:.1rem .35rem;border-radius:3px;font-size:.73rem;">{{subject}}</code>
+                    <code style="background:var(--slate-100);padding:.1rem .35rem;border-radius:3px;font-size:.73rem;">{{message}}</code><br>
+                    Copy the <strong>Template ID</strong>
+                  </div>
+                </div>
+                <div style="display:flex;gap:.75rem;align-items:flex-start;">
+                  <div style="width:20px;height:20px;border-radius:50%;background:var(--blue-700);color:#fff;font-size:.65rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">4</div>
+                  <div>Go to <strong>Account → API Keys</strong> → copy your <strong>Public Key</strong></div>
+                </div>
+                <div style="display:flex;gap:.75rem;align-items:flex-start;">
+                  <div style="width:20px;height:20px;border-radius:50%;background:var(--green);color:#fff;font-size:.65rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">5</div>
+                  <div>Paste all 3 values into <strong>admin.html</strong> near the top of the script:<br>
+                    <code style="background:var(--slate-100);padding:.1rem .35rem;border-radius:3px;font-size:.73rem;">EMAILJS_PUBLIC_KEY</code>,
+                    <code style="background:var(--slate-100);padding:.1rem .35rem;border-radius:3px;font-size:.73rem;">EMAILJS_SERVICE_ID</code>,
+                    <code style="background:var(--slate-100);padding:.1rem .35rem;border-radius:3px;font-size:.73rem;">EMAILJS_TEMPLATE_ID</code>
+                  </div>
+                </div>
+              </div>
+
+              <div style="border-top:1px solid var(--slate-100);padding-top:.75rem;margin-top:.1rem;font-size:.75rem;color:var(--slate-400);">
+                Free tier: 200 emails/month. Body placeholders:
+                <strong style="color:var(--slate-500);">{{name}}</strong> · <strong style="color:var(--slate-500);">{{deadline}}</strong> · <strong style="color:var(--slate-500);">{{competition}}</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /admin-content -->
+  </div><!-- /admin-main -->
+</div>
+
+<!-- ══ APPLICATION DETAIL MODAL ══ -->
+<div class="modal-overlay" id="appModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="modalName">,</div>
+        <div class="modal-sub" id="modalSub">,</div>
+      </div>
+      <div style="display:flex;gap:.5rem;align-items:center;">
+        <div class="nav-prev-next">
+          <button class="btn btn-ghost btn-sm" onclick="navigateModal(-1)" title="Previous">←</button>
+          <button class="btn btn-ghost btn-sm" onclick="navigateModal(1)" title="Next">→</button>
+        </div>
+        <button class="modal-close" onclick="closeModal()"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+    </div>
+    <div class="modal-tabs">
+      <div class="modal-tab active" onclick="switchModalTab('profile',this)">Profile</div>
+      <div class="modal-tab" onclick="switchModalTab('essays',this)">Essays</div>
+      <div class="modal-tab" onclick="switchModalTab('problems',this)">Physics Problems</div>
+      <div class="modal-tab" onclick="switchModalTab('score',this)">Score & Notes</div>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer">
+      <div class="modal-status-row">
+        <span style="font-size:.72rem;color:var(--slate-400);font-weight:600;">Current:</span>
+        <span id="modalCurrentStatus"></span>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-success" onclick="setDecision('accepted')">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Accept
+        </button>
+        <button class="btn btn-gold" onclick="setDecision('waitlisted')">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Waitlist
+        </button>
+        <button class="btn btn-danger" onclick="setDecision('rejected')">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Reject
+        </button>
+        <button class="btn btn-ghost" onclick="saveAdminNote()">Save Note</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ BULK CONFIRM DIALOG ══ -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-title" id="confirmTitle">Confirm Action</div>
+    <div class="confirm-body" id="confirmBody">Are you sure?</div>
+    <div class="confirm-actions">
+      <button class="btn btn-ghost" onclick="closeConfirm()">Cancel</button>
+      <button class="btn btn-primary" id="confirmOk">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+  <span id="toastMsg"></span>
+</div>
+
+<!-- BULK ACTION BAR -->
+<div class="bulk-bar" id="bulkBar">
+  <span class="bulk-count" id="bulkCount">0 selected</span>
+  <div class="bulk-divider"></div>
+  <button class="bulk-btn accept" onclick="bulkAction('accepted')">✓ Accept All</button>
+  <button class="bulk-btn waitlist" onclick="bulkAction('waitlisted')">! Waitlist All</button>
+  <button class="bulk-btn reject" onclick="bulkAction('rejected')">✕ Reject All</button>
+  <div class="bulk-divider"></div>
+  <button class="bulk-btn clear" onclick="clearSelection()">Clear</button>
+</div>
+
+<!-- ══ EMAILJS ══ -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+<!-- ══ FIREBASE ══ -->
+<script type="module" data-cfasync="false">
+  import { initializeApp }    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import {
+    getFirestore, collection, getDocs, getDoc, doc, updateDoc, setDoc,
+    serverTimestamp, query, orderBy, writeBatch, onSnapshot
+  } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  /*
+  ── FIRESTORE SECURITY RULES ─────────────────────────────────
+  rules_version = '2';
+  service cloud.firestore {
+    match /databases/{database}/documents {
+      match /applicants/{uid} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+      match /applications/{uid} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+        allow read, write: if request.auth != null
+          && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+      }
+      match /settings/{doc} {
+        allow read: if true;
+        allow write: if request.auth != null
+          && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+      }
+      match /admins/{uid} {
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow write: if false;
+      }
+      match /{document=**} { allow read, write: if false; }
+    }
+  }
+  ──────────────────────────────────────────────────────────── */
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyB7DOosG7q_rOWKrHWQ9YRGbVjbEdeBNWk",
+    authDomain: "compass-physics.firebaseapp.com",
+    projectId: "compass-physics",
+    storageBucket: "compass-physics.firebasestorage.app",
+    messagingSenderId: "23031754615",
+    appId: "1:23031754615:web:d9a5e5f68035f6c2f47b72",
+    measurementId: "G-0K8Z4SGR4Q"
+  };
+
+  const app  = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db   = getFirestore(app);
+
+  // ── STATE ──
+  let allApplications = [];
+  let filteredApps    = [];
+  let currentAppId    = null;
+  let currentModalIdx = 0;
+  let selectedIds     = new Set();
+  let portalOpen      = true;
+  let deadlineTs      = null;
+  let emailRecipient  = '';
+  let countdownTimer  = null;
+
+  const TRACK_NAMES = {
+    classical:'Classical Physics', mathphys:'Mathematical Physics',
+    experimental:'Experimental Design', computational:'Computational Science',
+    astrophysics:'Astrophysics & Cosmology', applied:'Applied Engineering'
+  };
+  const STATUS_CLASS = { submitted:'sp-submitted', accepted:'sp-accepted', waitlisted:'sp-waitlisted', rejected:'sp-rejected', draft:'sp-draft' };
+  const STATUS_LABEL = { submitted:'Pending Review', accepted:'Accepted', waitlisted:'Waitlisted', rejected:'Rejected', draft:'Draft' };
+
+  // ── AUTH GATE ──
+  onAuthStateChanged(auth, async user => {
+    document.getElementById('loadScreen').style.display = 'none';
+    if (!user) {
+      document.getElementById('deniedTitle').textContent = 'Sign In Required';
+      document.getElementById('deniedBody').textContent  = 'You must be signed in with an organizer account to access this dashboard.';
+      document.getElementById('accessDenied').style.display = 'flex';
+      return;
+    }
+    let isAdmin = false;
+    try {
+      const snap = await getDoc(doc(db, 'admins', user.uid));
+      isAdmin = snap.exists();
+    } catch(e) {
+      // getDoc failed , likely Firestore rules blocking access to admins collection
+      // Try to show a helpful message
+      const msg = e.message || '';
+      if (msg.includes('permission') || msg.includes('Missing or insufficient')) {
+        document.getElementById('deniedTitle').textContent = 'Firestore Rules Not Set Up';
+        document.getElementById('deniedBody').textContent  = 'The admins collection is not readable. Follow the steps below to configure admin access.';
+      } else {
+        document.getElementById('deniedTitle').textContent = 'Connection Error';
+        document.getElementById('deniedBody').textContent  = `Could not verify admin access: ${msg}. Make sure you are connected to the internet and try again.`;
+      }
+      document.getElementById('accessDenied').style.display = 'flex';
+      return;
+    }
+    if (!isAdmin) {
+      document.getElementById('deniedTitle').textContent = 'Access Restricted';
+      document.getElementById('deniedBody').textContent  = `Your account (${user.email}) does not have admin privileges.`;
+      document.getElementById('accessDenied').style.display = 'flex';
+      return;
+    }
+    // ✓ Admin confirmed
+    document.getElementById('adminLayout').style.display = 'flex';
+    const name = user.displayName || user.email.split('@')[0];
+    document.getElementById('sbAvatar').textContent = name[0].toUpperCase();
+    document.getElementById('sbName').textContent   = user.displayName || name;
+    await loadSettings();
+    await loadApplications();
+    startCountdown();
+  });
+
+  // ── LOAD SETTINGS , real-time listener (fixes stale data) ──
+  function loadSettings() {
+    onSnapshot(doc(db, 'settings', 'portal'), snap => {
+      if (!snap.exists()) return;
+      const d = snap.data();
+      portalOpen = d.isOpen !== false;
+      updatePortalUI(portalOpen);
+      if (d.deadline) {
+        deadlineTs = d.deadline.toDate ? d.deadline.toDate() : new Date(d.deadline);
+        document.getElementById('deadlineInput').value = toLocalDatetimeValue(deadlineTs);
+        displayDeadline(deadlineTs);
+        startCountdown();
+      }
+      if (d.resultsDate)     document.getElementById('resultsDateInput').value     = toLocalDatetimeValue(d.resultsDate.toDate     ? d.resultsDate.toDate()     : new Date(d.resultsDate));
+      if (d.competitionDate) document.getElementById('competitionDateInput').value = toLocalDatetimeValue(d.competitionDate.toDate ? d.competitionDate.toDate() : new Date(d.competitionDate));
+      if (d.compName)  document.getElementById('compName').value  = d.compName;
+      if (d.compEmail) document.getElementById('compEmail').value = d.compEmail;
+      if (d.compMax)   document.getElementById('compMax').value   = d.compMax;
+      // Sync toggle states from Firebase
+      if (d.showCountdown      !== undefined) document.getElementById('toggleCountdown').checked = d.showCountdown;
+      if (d.autoClose          !== undefined) document.getElementById('toggleAutoClose').checked  = d.autoClose;
+      if (d.registrationsOpen  !== undefined) document.getElementById('toggleRegOpen').checked    = d.registrationsOpen;
+      renderTimeline(d);
+    }, e => { console.warn('Settings listen error:', e.message); });
+  }
+
+  function toLocalDatetimeValue(date) {
+    const d = new Date(date);
+    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+    return d.toISOString().slice(0,16);
+  }
+
+  function displayDeadline(date) {
+    const opts = {weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'};
+    document.getElementById('deadlineDateDisplay').textContent = date.toLocaleDateString('en-GB', opts);
+    document.getElementById('deadlineSubDisplay').textContent  = 'Applications close at this time';
+  }
+
+  function startCountdown() {
+    clearInterval(countdownTimer);
+    countdownTimer = setInterval(() => {
+      if (!deadlineTs) return;
+      const diff = deadlineTs - new Date();
+      if (diff <= 0) {
+        ['cdDays','cdHours','cdMins'].forEach(id => document.getElementById(id).textContent = '00');
+        return;
+      }
+      const days  = Math.floor(diff / 86400000);
+      const hours = Math.floor((diff % 86400000) / 3600000);
+      const mins  = Math.floor((diff % 3600000)  / 60000);
+      document.getElementById('cdDays').textContent  = String(days).padStart(2,'0');
+      document.getElementById('cdHours').textContent = String(hours).padStart(2,'0');
+      document.getElementById('cdMins').textContent  = String(mins).padStart(2,'0');
+    }, 1000);
+  }
+
+  // ── LOAD APPLICATIONS ──
+  window.loadApplications = async function() {
+    try {
+      const q    = query(collection(db, 'applications'), orderBy('submittedAt', 'desc'));
+      const snap = await getDocs(q);
+      allApplications = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      // Pick up any draft documents without submittedAt
+      const allSnap = await getDocs(collection(db, 'applications'));
+      const ids = new Set(allApplications.map(a => a.id));
+      allSnap.docs.forEach(d => { if (!ids.has(d.id)) allApplications.push({ id: d.id, ...d.data() }); });
+      document.getElementById('fbStatus').textContent = '● Connected';
+    } catch(e) {
+      allApplications = [];
+      document.getElementById('fbStatus').textContent = '● Error: ' + e.message;
+      console.warn('Load error:', e.message);
+    }
+    updateStats();
+    renderTable(allApplications);
+    renderCharts();
+    updateEmailCounts();
+    showToast('Data refreshed', 'success');
+  };
+
+  // ── STATS ──
+  function updateStats() {
+    const total     = allApplications.length;
+    const pending   = allApplications.filter(a => (a.status||'draft') === 'submitted').length;
+    const accepted  = allApplications.filter(a => a.status === 'accepted').length;
+    const waitlisted= allApplications.filter(a => a.status === 'waitlisted').length;
+    const rejected  = allApplications.filter(a => a.status === 'rejected').length;
+    const reviewed  = accepted + waitlisted + rejected;
+
+    document.getElementById('statTotal').textContent      = total;
+    document.getElementById('statPending').textContent    = pending;
+    document.getElementById('statAccepted').textContent   = accepted;
+    document.getElementById('statWaitlisted').textContent = waitlisted;
+    document.getElementById('statRejected').textContent   = rejected;
+    document.getElementById('statTotalDelta').textContent = total === 0 ? ',' : `${reviewed} reviewed · ${pending} pending`;
+    document.getElementById('statAcceptRate').textContent = total > 0 ? `${((accepted/total)*100).toFixed(1)}% acceptance rate` : '0% acceptance rate';
+    document.getElementById('pendingBar').style.width     = total > 0 ? `${(pending/total)*100}%` : '0%';
+
+    // Sidebar badges
+    document.getElementById('sbAll').textContent       = total;
+    document.getElementById('sbPending').textContent   = pending;
+    document.getElementById('sbAccepted').textContent  = accepted;
+    document.getElementById('sbWaitlisted').textContent= waitlisted;
+    document.getElementById('sbRejected').textContent  = rejected;
+
+    // Review progress card
+    const pct = total > 0 ? Math.round((reviewed/total)*100) : 0;
+    document.getElementById('reviewProgress').innerHTML = `
+      <div style="font-family:var(--poppins);font-size:2rem;font-weight:800;color:var(--blue-900);">${pct}%</div>
+      <div style="font-size:.75rem;color:var(--slate-400);margin-bottom:.75rem;">${reviewed} of ${total} reviewed</div>
+      <div class="progress-bar" style="height:8px;margin:0 0 1rem;"><div class="progress-fill" style="width:${pct}%;background:${pct===100?'var(--green)':''}"></div></div>
+      <div style="display:flex;flex-direction:column;gap:.4rem;">
+        ${[['Accepted',accepted,'var(--green)'],['Waitlisted',waitlisted,'var(--gold)'],['Rejected',rejected,'var(--red)'],['Pending',pending,'var(--blue-500)']].map(([l,v,c])=>`
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:.78rem;">
+            <span style="color:var(--slate-500);">${l}</span>
+            <div style="display:flex;align-items:center;gap:.5rem;">
+              <div style="width:60px;height:4px;background:var(--slate-100);border-radius:2px;overflow:hidden;"><div style="width:${total>0?(v/total*100):0}%;height:100%;background:${c};border-radius:2px;"></div></div>
+              <span style="font-weight:700;color:var(--blue-900);min-width:18px;">${v}</span>
+            </div>
+          </div>`).join('')}
+      </div>`;
+  }
+
+  // ── CHARTS ──
+  function renderCharts() {
+    const total = allApplications.length || 1;
+    const trackCounts = {};
+    Object.keys(TRACK_NAMES).forEach(k => trackCounts[k] = 0);
+    allApplications.forEach(a => { const t = a.formData?.primaryTrack; if (t && trackCounts[t] !== undefined) trackCounts[t]++; });
+    const maxT = Math.max(...Object.values(trackCounts), 1);
+    document.getElementById('trackChart').innerHTML = Object.entries(trackCounts).map(([k,v]) =>
+      `<div class="bar-row"><div class="bar-label">${TRACK_NAMES[k]}</div><div class="bar-track"><div class="bar-fill" style="width:${(v/maxT*100).toFixed(1)}%"></div></div><div class="bar-count">${v}</div></div>`
+    ).join('');
+
+    // Donut
+    const statuses = [
+      { key:'submitted', label:'Pending',    color:'#3b5dde' },
+      { key:'accepted',  label:'Accepted',   color:'#059669' },
+      { key:'waitlisted',label:'Waitlisted', color:'#d97706' },
+      { key:'rejected',  label:'Rejected',   color:'#dc2626' },
+      { key:'draft',     label:'Draft',      color:'#94a3b8' },
+    ];
+    const counts = statuses.map(s => allApplications.filter(a => (a.status||'draft') === s.key).length);
+    const sum = counts.reduce((a,b) => a+b, 0) || 1;
+    const cx=65,cy=65,r=46,sw=20,circ=2*Math.PI*r;
+    let off=0;
+    const arcs = counts.map((c,i) => {
+      const dash=c/sum*circ;
+      const arc=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${statuses[i].color}" stroke-width="${sw}" stroke-dasharray="${dash} ${circ-dash}" stroke-dashoffset="${-off}" transform="rotate(-90 ${cx} ${cy})" style="transition:stroke-dasharray .6s"/>`;
+      off+=dash; return arc;
+    });
+    document.getElementById('donutSvg').innerHTML = arcs.join('')+
+      `<text x="${cx}" y="${cy-5}" text-anchor="middle" font-family="Poppins,sans-serif" font-size="16" font-weight="800" fill="#0f1f5c">${allApplications.length}</text>`+
+      `<text x="${cx}" y="${cy+9}" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#94a3b8" letter-spacing=".08em">TOTAL</text>`;
+    document.getElementById('donutLegend').innerHTML = statuses.map((s,i) =>
+      `<div class="legend-row"><div class="legend-dot" style="background:${s.color}"></div><div class="legend-label">${s.label}</div><div class="legend-count">${counts[i]}</div><div class="legend-pct">${sum>0?((counts[i]/sum)*100).toFixed(0):0}%</div></div>`
+    ).join('');
+  }
+
+  // ── TIMELINE ──
+  function renderTimeline(settings) {
+    const now = new Date();
+    const items = [
+      { label:'Applications Opened', date: settings.openDate   ? new Date(settings.openDate.toDate?settings.openDate.toDate():settings.openDate)   : null, sub:'Portal goes live' },
+      { label:'Application Deadline', date: deadlineTs,         sub:'Portal closes automatically' },
+      { label:'Results Announced',   date: settings.resultsDate? new Date(settings.resultsDate.toDate?settings.resultsDate.toDate():settings.resultsDate): null, sub:'Acceptance emails sent' },
+      { label:'Competition Day',     date: settings.competitionDate? new Date(settings.competitionDate.toDate?settings.competitionDate.toDate():settings.competitionDate): null, sub:'COMPASS 2026 begins' },
+    ];
+    document.getElementById('timeline').innerHTML = items.map(item => {
+      const d    = item.date;
+      const past = d && d < now;
+      const cur  = d && !past && (item.label==='Application Deadline');
+      const cls  = past ? 'done' : cur ? 'current' : 'upcoming';
+      const dateStr = d ? d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : ',';
+      return `<div class="tl-item"><div class="tl-dot ${cls}"></div><div class="tl-date">${dateStr}</div><div><div class="tl-title">${item.label}</div><div class="tl-sub">${item.sub}</div></div></div>`;
+    }).join('');
+  }
+
+  // ── TABLE ──
+  function renderTable(apps) {
+    filteredApps = apps;
+    const tbody = document.getElementById('appTableBody');
+    const empty = document.getElementById('emptyTable');
+    document.getElementById('tableCount').textContent = `${apps.length} result${apps.length!==1?'s':''}`;
+    if (apps.length === 0) { tbody.innerHTML=''; empty.style.display='block'; return; }
+    empty.style.display = 'none';
+    tbody.innerHTML = apps.map(a => {
+      const fd    = a.formData || {};
+      const name  = `${fd.firstName||''} ${fd.lastName||''}`.trim() || a.applicantEmail || ',';
+      const email = a.applicantEmail || ',';
+      const school= fd.school || ',';
+      const grade = fd.grade  || ',';
+      const track = TRACK_NAMES[fd.primaryTrack] || fd.primaryTrack || ',';
+      const st    = a.status  || 'draft';
+      const date  = a.submittedAt?.toDate ? a.submittedAt.toDate().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : ',';
+      const checked = selectedIds.has(a.id) ? 'checked' : '';
+      return `<tr onclick="openModal('${a.id}')">
+        <td onclick="event.stopPropagation()"><input type="checkbox" class="row-check" ${checked} onchange="toggleSelect('${a.id}',this)"></td>
+        <td><div class="td-name">${name}</div><div class="td-sub">${email}</div></td>
+        <td>${school}</td>
+        <td>${grade}</td>
+        <td><span class="td-track">${track}</span></td>
+        <td style="color:var(--slate-400);font-size:.78rem">${date}</td>
+        <td><span class="sp ${STATUS_CLASS[st]||'sp-draft'}">${STATUS_LABEL[st]||st}</span></td>
+        <td><div class="td-actions"><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openModal('${a.id}')">Review</button></div></td>
+      </tr>`;
+    }).join('');
+  }
+
+  // ── FILTER ──
+  window.filterTable = function() {
+    const q  = document.getElementById('searchInput').value.toLowerCase();
+    const st = document.getElementById('statusFilter').value;
+    const tr = document.getElementById('trackFilter').value;
+    const gr = document.getElementById('gradeFilter').value;
+    const filtered = allApplications.filter(a => {
+      const fd = a.formData||{};
+      const matchQ = !q || (`${fd.firstName||''} ${fd.lastName||''}`).toLowerCase().includes(q)
+        || (a.applicantEmail||'').toLowerCase().includes(q)
+        || (fd.school||'').toLowerCase().includes(q);
+      const matchS = !st || (a.status||'draft') === st;
+      const matchT = !tr || fd.primaryTrack === tr;
+      const matchG = !gr || fd.grade === gr;
+      return matchQ && matchS && matchT && matchG;
+    });
+    renderTable(filtered);
+  };
+
+  // ── SELECTION ──
+  window.toggleSelect = function(id, el) {
+    if (el.checked) selectedIds.add(id); else selectedIds.delete(id);
+    updateBulkBar();
+  };
+  window.toggleAll = function(el) {
+    filteredApps.forEach(a => { if (el.checked) selectedIds.add(a.id); else selectedIds.delete(a.id); });
+    document.querySelectorAll('.row-check').forEach(c => { if (c !== el) c.checked = el.checked; });
+    updateBulkBar();
+  };
+  window.selectAll = function() { filteredApps.forEach(a => selectedIds.add(a.id)); renderTable(filteredApps); updateBulkBar(); };
+  window.clearSelection = function() {
+    selectedIds.clear();
+    document.querySelectorAll('.row-check').forEach(c => c.checked = false);
+    document.getElementById('checkAll').checked = false;
+    updateBulkBar();
+  };
+  function updateBulkBar() {
+    const bar = document.getElementById('bulkBar');
+    document.getElementById('bulkCount').textContent = `${selectedIds.size} selected`;
+    selectedIds.size > 0 ? bar.classList.add('visible') : bar.classList.remove('visible');
+  }
+
+  // ── BULK ACTION ──
+  window.bulkAction = function(decision) {
+    const count = selectedIds.size;
+    if (!count) return;
+    const labels = { accepted:'Accept', waitlisted:'Waitlist', rejected:'Reject' };
+    showConfirm(
+      `${labels[decision]} ${count} Application${count!==1?'s':''}?`,
+      `This will mark ${count} selected application${count!==1?'s':''} as ${decision}. This can be changed individually later.`,
+      async () => {
+        const batch = writeBatch(db);
+        selectedIds.forEach(id => {
+          batch.update(doc(db, 'applications', id), { status: decision, decidedAt: serverTimestamp(), decisionBy: auth.currentUser?.email||'admin' });
+          const idx = allApplications.findIndex(a => a.id === id);
+          if (idx !== -1) allApplications[idx].status = decision;
+        });
+        await batch.commit();
+        clearSelection();
+        updateStats(); renderTable(allApplications); renderCharts();
+        showToast(`${count} application${count!==1?'s':''} marked as ${decision}`, 'success');
+      }
+    );
+  };
+
+  // ── MODAL ──
+  let modalCurrentTab = 'profile';
+  window.openModal = function(id) {
+    const a = allApplications.find(x => x.id === id);
+    if (!a) return;
+    currentAppId    = id;
+    currentModalIdx = filteredApps.findIndex(x => x.id === id);
+    const fd   = a.formData || {};
+    const name = `${fd.firstName||''} ${fd.lastName||''}`.trim() || a.applicantEmail || 'Unknown';
+    document.getElementById('modalName').textContent = name;
+    document.getElementById('modalSub').textContent  = `${a.applicantEmail||','} · ${fd.school||','} · Grade ${fd.grade||','}`;
+    const st = a.status || 'draft';
+    document.getElementById('modalCurrentStatus').innerHTML = `<span class="sp ${STATUS_CLASS[st]||'sp-draft'}">${STATUS_LABEL[st]||st}</span>`;
+    switchModalTab('profile', document.querySelector('.modal-tab'));
+    document.getElementById('appModal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  };
+
+  window.switchModalTab = function(tab, el) {
+    modalCurrentTab = tab;
+    document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+    if (el) el.classList.add('active');
+    const a  = allApplications.find(x => x.id === currentAppId);
+    const fd = a?.formData || {};
+    const name = `${fd.firstName||''} ${fd.lastName||''}`.trim() || a?.applicantEmail || 'Unknown';
+    const date = a?.submittedAt?.toDate ? a.submittedAt.toDate().toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'}) : ',';
+
+    const body = document.getElementById('modalBody');
+    if (tab === 'profile') {
+      body.innerHTML = `
+        <div class="app-section">
+          <div class="app-section-title">Personal Information</div>
+          <div class="detail-grid">
+            ${[['Full Name',name],['Email',a?.applicantEmail||','],['Date of Birth',fd.dob||','],['Phone',fd.phone||','],['Gender',fd.gender||','],['Nationality',fd.nationality||',']].map(([k,v])=>`<div class="detail-row"><div class="detail-key">${k}</div><div class="detail-val">${v}</div></div>`).join('')}
+          </div>
+        </div>
+        <div class="app-section">
+          <div class="app-section-title">Education</div>
+          <div class="detail-grid">
+            ${[['School',fd.school||','],['Governorate',fd.governorate||','],['Grade',fd.grade||','],['Overall GPA',fd.gpa||','],['Physics Grade',fd.physicsGrade||','],['Math Grade',fd.mathGrade||',']].map(([k,v])=>`<div class="detail-row"><div class="detail-key">${k}</div><div class="detail-val">${v}</div></div>`).join('')}
+          </div>
+          ${fd.awards?`<div class="detail-row" style="margin-top:.4rem;border-radius:7px"><div class="detail-key">Awards & Competitions</div><div class="detail-val" style="white-space:pre-wrap">${fd.awards}</div></div>`:''}
+        </div>
+        <div class="app-section">
+          <div class="app-section-title">Track Selection</div>
+          <div class="detail-grid">
+            <div class="detail-row"><div class="detail-key">Primary Track</div><div class="detail-val">${TRACK_NAMES[fd.primaryTrack]||fd.primaryTrack||','}</div></div>
+            <div class="detail-row"><div class="detail-key">Self-Assessed Level</div><div class="detail-val">${fd.selfLevel||','}</div></div>
+          </div>
+          ${fd.trackReason?`<div class="essay-block" style="margin-top:.5rem"><div class="essay-label">Why this track</div><div class="essay-text">${fd.trackReason}</div></div>`:''}
+        </div>
+        <div class="app-section">
+          <div class="app-section-title">Application Info</div>
+          <div class="detail-grid">
+            <div class="detail-row"><div class="detail-key">Submitted</div><div class="detail-val">${date}</div></div>
+            <div class="detail-row"><div class="detail-key">Applicant ID</div><div class="detail-val" style="font-size:.72rem;font-family:monospace">${a?.id}</div></div>
+          </div>
+        </div>`;
+    } else if (tab === 'essays') {
+      body.innerHTML = `
+        <div class="app-section">
+          <div class="app-section-title">Program Essays</div>
+          <div class="essay-block"><div class="essay-label">Essay 1 , Motivation</div><div class="essay-text">${fd.essay1||'Not answered'}</div></div>
+          <div class="essay-block"><div class="essay-label">Essay 2 , Scientific Thinking</div><div class="essay-text">${fd.essay2||'Not answered'}</div></div>
+          ${fd.essay3?`<div class="essay-block"><div class="essay-label">Essay 3 , Growth Mindset</div><div class="essay-text">${fd.essay3}</div></div>`:''}
+        </div>`;
+    } else if (tab === 'problems') {
+      body.innerHTML = `
+        <div class="app-section">
+          <div class="app-section-title">Physics Problems</div>
+          <div class="essay-block"><div class="essay-label">Problem 1 , Classical Mechanics</div><div class="essay-text">${fd.prob1||'Not answered'}</div></div>
+          <div class="essay-block"><div class="essay-label">Problem 2 , Electromagnetism</div><div class="essay-text">${fd.prob2||'Not answered'}</div></div>
+          <div class="essay-block"><div class="essay-label">Problem 3 , Open-Ended Reasoning</div><div class="essay-text">${fd.prob3||'Not answered'}</div></div>
+        </div>`;
+    } else if (tab === 'score') {
+      const scores = a?.adminScores || {};
+      body.innerHTML = `
+        <div class="app-section">
+          <div class="app-section-title">Scoring Rubric</div>
+          <div class="score-card">
+            ${[['Essays',scores.essays||0],['Physics Problems',scores.problems||0],['Academic Profile',scores.academic||0],['Overall Impression',scores.impression||0]].map(([l,v],i)=>`
+              <div class="score-row">
+                <div class="score-label">${l}</div>
+                <div class="score-stars" id="stars_${i}">
+                  ${[1,2,3,4,5].map(s=>`<svg class="star ${s<=v?'filled':''}" viewBox="0 0 24 24" fill="${s<=v?'currentColor':'none'}" stroke="currentColor" stroke-width="1.5" onclick="setStar(${i},'${l}',${s})"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`).join('')}
+                </div>
+              </div>`).join('')}
+            <div class="score-total">
+              <div class="score-total-label">Total Score</div>
+              <div><span class="score-total-val" id="scoreTotalVal">${Object.values(scores).reduce((a,b)=>a+b,0)}</span><span class="score-total-max"> / 20</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="admin-note-wrap">
+          <div class="admin-note-label">Admin Note (internal, not visible to applicant)</div>
+          <textarea class="admin-note-input" id="adminNoteInput" placeholder="Add notes about this application…">${a?.adminNote||''}</textarea>
+        </div>`;
+    }
+  };
+
+  window.setStar = function(catIdx, label, val) {
+    const a = allApplications.find(x => x.id === currentAppId);
+    if (!a) return;
+    if (!a.adminScores) a.adminScores = {};
+    const keys = ['essays','problems','academic','impression'];
+    a.adminScores[keys[catIdx]] = val;
+    // Re-render score tab
+    switchModalTab('score', document.querySelectorAll('.modal-tab')[3]);
+  };
+
+  window.navigateModal = function(dir) {
+    if (!filteredApps.length) return;
+    currentModalIdx = (currentModalIdx + dir + filteredApps.length) % filteredApps.length;
+    openModal(filteredApps[currentModalIdx].id);
+  };
+
+  window.closeModal = function() {
+    document.getElementById('appModal').classList.remove('open');
+    document.body.style.overflow = '';
+    currentAppId = null;
+  };
+
+  // ── DECISION ──
+  window.setDecision = async function(decision) {
+    if (!currentAppId) return;
+    const note = document.getElementById('adminNoteInput')?.value || '';
+    const a = allApplications.find(x => x.id === currentAppId);
+    try {
+      await updateDoc(doc(db, 'applications', currentAppId), {
+        status: decision, adminNote: note,
+        adminScores: a?.adminScores || {},
+        decidedAt: serverTimestamp(), decisionBy: auth.currentUser?.email||'admin'
+      });
+      const idx = allApplications.findIndex(x => x.id === currentAppId);
+      if (idx !== -1) { allApplications[idx].status = decision; allApplications[idx].adminNote = note; }
+      updateStats(); renderTable(allApplications); renderCharts();
+      closeModal();
+      showToast({ accepted:'Accepted ✓', waitlisted:'Waitlisted', rejected:'Rejected' }[decision] + ' , saved to Firebase', 'success');
+    } catch(e) { showToast('Error: ' + e.message, 'error'); }
+  };
+
+  window.saveAdminNote = async function() {
+    if (!currentAppId) return;
+    const note = document.getElementById('adminNoteInput')?.value || '';
+    try {
+      await updateDoc(doc(db, 'applications', currentAppId), { adminNote: note });
+      const idx = allApplications.findIndex(x => x.id === currentAppId);
+      if (idx !== -1) allApplications[idx].adminNote = note;
+      showToast('Note saved', 'success');
+    } catch(e) { showToast('Error: ' + e.message, 'error'); }
+  };
+
+  // ── PORTAL TOGGLE ──
+  window.onPortalToggle = async function(el) {
+    portalOpen = el.checked;
+    updatePortalUI(portalOpen);
+    try {
+      await setDoc(doc(db, 'settings', 'portal'), {
+        isOpen: portalOpen,
+        showCountdown:     document.getElementById('toggleCountdown').checked,
+        autoClose:         document.getElementById('toggleAutoClose').checked,
+        registrationsOpen: document.getElementById('toggleRegOpen').checked,
+      }, { merge: true });
+      showToast(`Portal is now ${portalOpen?'OPEN':'CLOSED'}`, portalOpen?'success':'info');
+    } catch(e) { showToast('Error saving: ' + e.message, 'error'); el.checked = !portalOpen; }
+  };
+
+  // Fix bug 2: save individual toggles to Firebase
+  window.saveToggle = async function(field, value) {
+    try {
+      await setDoc(doc(db, 'settings', 'portal'), { [field]: value }, { merge: true });
+      showToast(`Setting saved`, 'success');
+    } catch(e) { showToast('Error: ' + e.message, 'error'); }
+  };
+
+  window.togglePortalFromSidebar = function() {
+    const el = document.getElementById('toggleOpen');
+    el.checked = !el.checked;
+    onPortalToggle(el);
+  };
+  function updatePortalUI(open) {
+    const pill = document.getElementById('portalStatusPill');
+    pill.className = `sb-portal-status ${open?'open':'closed'}`;
+    document.getElementById('portalStatusLabel').textContent = open ? 'Applications Open' : 'Applications Closed';
+    document.getElementById('toggleOpen').checked = open;
+  }
+
+  // ── SAVE SETTINGS ──
+  window.saveDeadline = async function() {
+    const val = document.getElementById('deadlineInput').value;
+    if (!val) return;
+    deadlineTs = new Date(val);
+    displayDeadline(deadlineTs);
+    startCountdown();
+    try {
+      await setDoc(doc(db, 'settings', 'portal'), { deadline: deadlineTs }, { merge: true });
+      renderTimeline({ deadline: deadlineTs });
+      showToast('Deadline saved to Firebase', 'success');
+    } catch(e) { showToast('Error: ' + e.message, 'error'); }
+  };
+  window.saveResultsDate = async function() {
+    const val = document.getElementById('resultsDateInput').value;
+    if (!val) return;
+    try { await setDoc(doc(db,'settings','portal'),{resultsDate:new Date(val)},{merge:true}); showToast('Results date saved','success'); }
+    catch(e) { showToast('Error: '+e.message,'error'); }
+  };
+  window.saveCompDate = async function() {
+    const val = document.getElementById('competitionDateInput').value;
+    if (!val) return;
+    try { await setDoc(doc(db,'settings','portal'),{competitionDate:new Date(val)},{merge:true}); showToast('Competition date saved','success'); }
+    catch(e) { showToast('Error: '+e.message,'error'); }
+  };
+  window.saveCompInfo = async function() {
+    const name  = document.getElementById('compName').value;
+    const email = document.getElementById('compEmail').value;
+    const max   = document.getElementById('compMax').value;
+    try { await setDoc(doc(db,'settings','portal'),{compName:name,compEmail:email,compMax:Number(max)||0},{merge:true}); showToast('Competition info saved','success'); }
+    catch(e) { showToast('Error: '+e.message,'error'); }
+  };
+
+  // ── EMAIL ──
+  window.selectRecipient = function(group, el) {
+    document.querySelectorAll('.to-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    emailRecipient = group;
+    const counts = { all: allApplications.length, submitted: allApplications.filter(a=>(a.status||'draft')==='submitted').length, accepted: allApplications.filter(a=>a.status==='accepted').length, waitlisted: allApplications.filter(a=>a.status==='waitlisted').length, rejected: allApplications.filter(a=>a.status==='rejected').length };
+    const groupLabel = { all:`all ${counts.all} applicants`, submitted:`${counts.submitted} pending applicants`, accepted:`${counts.accepted} accepted applicants`, waitlisted:`${counts.waitlisted} waitlisted applicants`, rejected:`${counts.rejected} rejected applicants` };
+    document.getElementById('recipientInfo').textContent = `Will send to ${groupLabel[group] || group}`;
+    document.getElementById('emailGroupLabel').textContent = groupLabel[group] || group;
+  };
+  function updateEmailCounts() {
+    document.getElementById('rcAll').textContent       = allApplications.length;
+    document.getElementById('rcPending').textContent   = allApplications.filter(a=>(a.status||'draft')==='submitted').length;
+    document.getElementById('rcAccepted').textContent  = allApplications.filter(a=>a.status==='accepted').length;
+    document.getElementById('rcWaitlisted').textContent= allApplications.filter(a=>a.status==='waitlisted').length;
+    document.getElementById('rcRejected').textContent  = allApplications.filter(a=>a.status==='rejected').length;
+  }
+
+  const EMAIL_TEMPLATES = {
+    confirm:   { subject:'Your COMPASS 2026 Application Was Received', body:`Dear {{name}},\n\nThank you for applying to COMPASS 2026 , Computational Physics for Aspiring Students.\n\nWe have received your application and our review committee will evaluate it carefully. You will hear back from us regarding the results before the announcement date.\n\nThe application deadline is {{deadline}}. Please ensure all sections of your application are complete.\n\nBest regards,\nThe COMPASS Team\nPhysics Club · October STEM School` },
+    deadline:  { subject:'COMPASS 2026 , Application Deadline Reminder', body:`Dear {{name}},\n\nThis is a reminder that the COMPASS 2026 application deadline is {{deadline}}.\n\nIf you have not yet completed all sections of your application, please do so before the deadline. Late submissions will not be accepted.\n\nYou can access your application at any time through the portal.\n\nBest regards,\nThe COMPASS Team` },
+    accepted:  { subject:'Congratulations , You Have Been Accepted to COMPASS 2026! 🎉', body:`Dear {{name}},\n\nCongratulations! We are thrilled to inform you that you have been selected to participate in COMPASS 2026 , Computational Physics for Aspiring Students.\n\nYour application impressed our review committee, and we look forward to having you join this year's competition.\n\nPlease confirm your participation by replying to this email within 3 days.\n\nWe will follow up shortly with more details about the competition schedule.\n\nCongratulations once again,\nThe COMPASS Team\nPhysics Club · October STEM School` },
+    waitlisted:{ subject:'COMPASS 2026 , Waitlist Notification', body:`Dear {{name}},\n\nThank you for applying to COMPASS 2026. After careful review of all applications, we are unable to offer you a confirmed spot at this time. However, we are pleased to inform you that you have been placed on our waitlist.\n\nIf a spot becomes available, we will contact you immediately. We will notify all waitlisted applicants of the final outcome by the announcement date.\n\nThank you for your interest in {{competition}}.\n\nBest regards,\nThe COMPASS Team` },
+    rejected:  { subject:'COMPASS 2026 , Application Update', body:`Dear {{name}},\n\nThank you for applying to COMPASS 2026. We received a strong pool of applications this year, and the selection process was highly competitive.\n\nAfter careful review, we are unable to offer you a spot in this year's competition. We encourage you to continue developing your passion for physics and to apply again next year.\n\nWe appreciate your enthusiasm for computational physics.\n\nWith respect,\nThe COMPASS Team\nPhysics Club · October STEM School` },
+    reminder:  { subject:'Important Update , COMPASS 2026', body:`Dear {{name}},\n\nWe are reaching out with an important update regarding COMPASS 2026.\n\n[Add your message here]\n\nIf you have any questions, please reply to this email.\n\nBest regards,\nThe COMPASS Team` },
+    results:   { subject:'COMPASS 2026 , Results Are Out!', body:`Dear {{name}},\n\nThe results for COMPASS 2026 are now available. Please check your email for your individual decision letter.\n\nThank you to every applicant who took the time to share their passion for physics with us. The quality of this year's applications was remarkable.\n\nWe look forward to seeing you at the competition.\n\nBest regards,\nThe COMPASS Team\nPhysics Club · October STEM School` },
+  };
+  // ── EMAILJS CONFIG ─────────────────────────────────────────
+  // Fill in your EmailJS credentials below.
+  // 1. Sign up at https://www.emailjs.com (free)
+  // 2. Add an Email Service (Gmail / Outlook) → copy the Service ID
+  // 3. Create an Email Template with variables: {{to_email}}, {{to_name}}, {{subject}}, {{message}}
+  //    Copy the Template ID.
+  // 4. Go to Account → API Keys → copy your Public Key
+  const EMAILJS_PUBLIC_KEY  = 'wRQ3dH4Dlkh4GPO5p';   // ← replace
+  const EMAILJS_SERVICE_ID  = 'service_r6k0ei9';   // ← replace
+  const EMAILJS_TEMPLATE_ID = 'template_bcn6g7o';  // ← replace
+
+  // Initialize EmailJS
+  if (EMAILJS_PUBLIC_KEY !== 'YOUR_PUBLIC_KEY') {
+    emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+  }
+
+  window.loadEmailTemplate = function(key) {
+    if (!key) return;
+    const t = EMAIL_TEMPLATES[key];
+    document.getElementById('emailSubject').value = t.subject;
+    document.getElementById('emailBody').value    = t.body;
+  };
+
+  window.sendEmail = async function() {
+    if (!emailRecipient) { showToast('Please select a recipient group first', 'error'); return; }
+    const subj = document.getElementById('emailSubject').value.trim();
+    const body = document.getElementById('emailBody').value.trim();
+    if (!subj || !body) { showToast('Subject and body cannot be empty', 'error'); return; }
+
+    // Check EmailJS is configured
+    if (EMAILJS_PUBLIC_KEY === 'YOUR_PUBLIC_KEY') {
+      showToast('⚠ EmailJS not configured , see comments in code', 'error');
+      showConfirm('EmailJS Not Set Up',
+        'Open admin.html and fill in EMAILJS_PUBLIC_KEY, EMAILJS_SERVICE_ID, and EMAILJS_TEMPLATE_ID.\n\nSee the "How to set up EmailJS" section in the Email tab for instructions.',
+        null);
+      return;
+    }
+
+    // Build recipient list
+    let recipients = [];
+    if (emailRecipient === 'all') {
+      recipients = allApplications;
+    } else {
+      recipients = allApplications.filter(a => (a.status || 'draft') === emailRecipient);
+    }
+
+    if (recipients.length === 0) {
+      showToast('No applicants in this group', 'error');
+      return;
+    }
+
+    const confirmed = await new Promise(resolve => {
+      showConfirm(
+        `Send to ${recipients.length} recipient${recipients.length > 1 ? 's' : ''}?`,
+        `Subject: "${subj}"\n\nThis will send ${recipients.length} individual email${recipients.length > 1 ? 's' : ''} via EmailJS. Continue?`,
+        () => resolve(true)
+      );
+      // if user cancels
+      const orig = window.closeConfirm;
+      window.closeConfirm = function() {
+        resolve(false);
+        window.closeConfirm = orig;
+        orig();
+      };
+    });
+    if (!confirmed) return;
+
+    // Send loop
+    const sendBtn = document.querySelector('[onclick="sendEmail()"]');
+    if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = 'Sending…'; }
+
+    let sent = 0, failed = 0;
+    const deadlineStr = deadlineTs
+      ? deadlineTs.toLocaleDateString('en-GB', { day:'2-digit', month:'long', year:'numeric' })
+      : '[Deadline TBD]';
+
+    for (const app of recipients) {
+      const fd        = app.formData || {};
+      const firstName = fd.firstName || app.applicantEmail?.split('@')[0] || 'Applicant';
+      const toEmail   = fd.email || app.applicantEmail;
+      if (!toEmail) { failed++; continue; }
+
+      const personalised = body
+        .replace(/\{\{name\}\}/g,        firstName)
+        .replace(/\{\{deadline\}\}/g,     deadlineStr)
+        .replace(/\{\{competition\}\}/g,  'COMPASS 2026');
+
+      try {
+        await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+          to_email: toEmail,
+          to_name:  firstName,
+          subject:  subj,
+          message:  personalised,
+        });
+        sent++;
+      } catch(e) {
+        console.warn('EmailJS error for', toEmail, e);
+        failed++;
+      }
+    }
+
+    // Restore button
+    if (sendBtn) { sendBtn.disabled = false; sendBtn.innerHTML = '<svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Send to Group'; }
+
+    // Log it
+    const logEl = document.getElementById('emailLog');
+    const item  = document.createElement('div');
+    item.className = 'email-log-item';
+    item.innerHTML = `<div>
+      <div class="log-title">${subj}</div>
+      <div class="log-meta">Sent to ${emailRecipient} · ${new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short'})} · ${sent} sent${failed > 0 ? `, ${failed} failed` : ''}</div>
+    </div><span class="sp ${failed > 0 ? 'sp-waitlisted' : 'sp-accepted'}">${failed > 0 ? `${sent}/${sent+failed}` : 'Sent'}</span>`;
+    logEl.prepend(item);
+
+    if (failed > 0) {
+      showToast(`Sent ${sent}, failed ${failed} , check console for details`, 'error');
+    } else {
+      showToast(`✓ ${sent} email${sent > 1 ? 's' : ''} sent successfully`, 'success');
+    }
+  };
+  window.previewEmail = function() {
+    const body = (document.getElementById('emailBody').value||'')
+      .replace(/{{name}}/g, 'Ahmed Hassan')
+      .replace(/{{deadline}}/g, deadlineTs ? deadlineTs.toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'}) : '[Deadline]')
+      .replace(/{{competition}}/g, 'COMPASS 2026');
+    showConfirm('Email Preview , Ahmed Hassan', body, null);
+  };
+
+  // ── EXPORT CSV ──
+  window.exportCSV = function() {
+    const rows = [['Name','Email','School','Grade','Track','Submitted','Status','Admin Note']];
+    allApplications.forEach(a => {
+      const fd = a.formData||{};
+      const name = `${fd.firstName||''} ${fd.lastName||''}`.trim()||a.applicantEmail||',';
+      const date = a.submittedAt?.toDate ? a.submittedAt.toDate().toLocaleDateString('en-GB') : ',';
+      rows.push([name, a.applicantEmail||',', fd.school||',', fd.grade||',', TRACK_NAMES[fd.primaryTrack]||',', date, a.status||'draft', (a.adminNote||'').replace(/,/g,';')]);
+    });
+    const csv  = rows.map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+    const blob = new Blob([csv],{type:'text/csv'});
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href = url; a.download = `compass-applications-${new Date().toISOString().slice(0,10)}.csv`;
+    a.click(); URL.revokeObjectURL(url);
+    showToast(`Exported ${allApplications.length} applicants as CSV`, 'success');
+  };
+
+  // ── VIEW SWITCH ──
+  window.showView = function(viewId, el, statusFilter) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(`view-${viewId}`).classList.add('active');
+    document.querySelectorAll('.sb-link').forEach(l => l.classList.remove('active'));
+    if (el) el.classList.add('active');
+    document.getElementById('topbarTitle').textContent = {overview:'Overview',applications:'Applications',controls:'Competition Controls',email:'Email Applicants'}[viewId]||'Admin';
+    if (statusFilter !== undefined) {
+      document.getElementById('statusFilter').value = statusFilter;
+      filterTable();
+    } else if (viewId === 'applications') {
+      document.getElementById('statusFilter').value = '';
+      filterTable();
+    }
+  };
+
+  // ── TOAST ──
+  let toastTimer;
+  function showToast(msg, type='') {
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    t.className = `toast show ${type}`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+  }
+  window.showToast = showToast;
+
+  // ── CONFIRM DIALOG ──
+  let confirmCallback = null;
+  function showConfirm(title, body, cb) {
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmBody').textContent  = body;
+    confirmCallback = cb;
+    document.getElementById('confirmOk').style.display = cb ? '' : 'none';
+    document.getElementById('confirmOverlay').classList.add('open');
+  }
+  window.closeConfirm = function() { document.getElementById('confirmOverlay').classList.remove('open'); confirmCallback=null; };
+  document.getElementById('confirmOk').addEventListener('click', async () => {
+    if (confirmCallback) { await confirmCallback(); }
+    closeConfirm();
+  });
+
+  // ── SIGN OUT ──
+  document.getElementById('signOutBtn').addEventListener('click', async () => {
+    await signOut(auth);
+    window.location.href = 'portal.html';
+  });
+</script>
+</body>
+</html>

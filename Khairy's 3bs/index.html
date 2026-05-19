@@ -1,0 +1,2842 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>COMPASS 2026 | October Physics Club</title>
+    <meta
+      name="description"
+      content="COMPASS is a computational physics training program by the Physics Club of October STEM School, equipping Egyptian high school students with Python and numerical methods."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+      :root {
+        --bg-dark: #07090f;
+        --bg-card: #0d1120;
+        --bg-card2: #111827;
+        --blue-700: #1e3a8a;
+        --blue-600: #2348c0;
+        --blue-500: #3b63de;
+        --blue-400: #5a7ef5;
+        --blue-300: #93aeff;
+        --blue-200: #c7d5ff;
+        --purple-500: #7c3aed;
+        --purple-400: #9255f8;
+        --purple-300: #b483ff;
+        --text-primary: #f0f2ff;
+        --text-secondary: #8b97bb;
+        --text-muted: #3d4a6b;
+        --border: rgba(255, 255, 255, 0.06);
+        --border-mid: rgba(255, 255, 255, 0.1);
+        --r: 8px;
+        --inter: "Inter", sans-serif;
+        --poppins: "Poppins", sans-serif;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: var(--inter);
+        background: var(--bg-dark);
+        color: var(--text-primary);
+        line-height: 1.65;
+        overflow-x: hidden;
+      }
+      img {
+        display: block;
+        max-width: 100%;
+      }
+      a {
+        color: inherit;
+      }
+      ::-webkit-scrollbar {
+        width: 4px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #07090f;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--blue-600);
+        border-radius: 2px;
+      }
+
+      /* ── STATUS BANNER ── */
+      .status-banner {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 950;
+        background: rgba(15, 30, 80, 0.95);
+        color: #fff;
+        height: 36px;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        font-size: 0.76rem;
+        font-weight: 500;
+        backdrop-filter: blur(8px);
+      }
+      .status-banner.show {
+        display: flex;
+      }
+      .status-banner.closed {
+        background: rgba(100, 15, 15, 0.95);
+      }
+      .sb-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #4ade80;
+        animation: blink 2s ease-in-out infinite;
+        flex-shrink: 0;
+      }
+      .status-banner.closed .sb-dot {
+        background: #fca5a5;
+        animation: none;
+      }
+      .status-banner a {
+        color: var(--blue-300);
+        font-weight: 600;
+        text-decoration: none;
+        margin-left: 4px;
+      }
+      .status-banner a:hover {
+        text-decoration: underline;
+      }
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.3;
+        }
+      }
+      body.has-banner nav {
+        top: 36px;
+      }
+      body.has-banner .mobile-nav {
+        top: calc(68px + 36px);
+      }
+      body.has-banner .hero {
+        padding-top: calc(68px + 36px);
+      }
+
+      /* ── NAV ── */
+      nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 900;
+        height: 68px;
+        background: rgba(7, 9, 15, 0.8);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        padding: 0 clamp(1.5rem, 5vw, 5rem);
+        justify-content: space-between;
+        transition: background 0.3s;
+      }
+      nav.scrolled {
+        background: rgba(7, 9, 15, 0.95);
+        border-bottom-color: var(--border-mid);
+      }
+      .nav-logo {
+        display: flex;
+        align-items: center;
+        text-decoration: none;
+        flex-shrink: 0;
+      }
+      .nav-logo-mark {
+        height: 38px;
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+      }
+      .nav-logo-mark img {
+        height: 100%;
+        width: auto;
+        object-fit: contain;
+      }
+      .nav-links {
+        display: flex;
+        gap: 2rem;
+        list-style: none;
+      }
+      .nav-links a {
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+      .nav-links a:hover {
+        color: var(--text-primary);
+      }
+      .nav-cta {
+        display: flex;
+        gap: 0.6rem;
+        align-items: center;
+      }
+      .btn-nav-ghost {
+        padding: 0.42rem 1.1rem;
+        border: 1px solid var(--border-mid);
+        background: transparent;
+        color: var(--text-secondary);
+        font-size: 0.82rem;
+        font-weight: 500;
+        cursor: pointer;
+        text-decoration: none;
+        border-radius: 6px;
+        transition: all 0.2s;
+      }
+      .btn-nav-ghost:hover {
+        border-color: var(--blue-400);
+        color: var(--text-primary);
+      }
+      .btn-nav-primary {
+        padding: 0.44rem 1.3rem;
+        background: var(--blue-500);
+        color: #fff;
+        border: none;
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        border-radius: 6px;
+        transition: background 0.2s;
+      }
+      .btn-nav-primary:hover {
+        background: var(--blue-400);
+      }
+      .hamburger {
+        display: none;
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: var(--text-secondary);
+        padding: 4px;
+      }
+      .mobile-nav {
+        display: none;
+        position: fixed;
+        top: 68px;
+        left: 0;
+        right: 0;
+        z-index: 800;
+        background: rgba(7, 9, 15, 0.97);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border);
+        padding: 1.5rem 2rem;
+      }
+      .mobile-nav.open {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      .mobile-nav a {
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        text-decoration: none;
+        padding: 0.4rem 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      /* ── HERO ── */
+      .hero {
+        padding-top: 68px;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        background: #07090f;
+      }
+      .hero-bg {
+        position: absolute;
+        inset: 0;
+        background-image: url("https://iphr.octphysicsclub.org/_next/image?url=%2Fhero.png&w=1920&q=100");
+        background-size: cover;
+        background-position: center top;
+      }
+      .hero-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          180deg,
+          rgba(7, 9, 15, 0.35) 0%,
+          rgba(7, 9, 15, 0.45) 50%,
+          rgba(7, 9, 15, 0.9) 85%,
+          rgba(7, 9, 15, 1) 100%
+        );
+      }
+      .hero-content {
+        position: relative;
+        z-index: 2;
+        max-width: 820px;
+        padding: 0 2rem;
+      }
+      .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(30, 58, 138, 0.3);
+        border: 1px solid rgba(90, 126, 245, 0.3);
+        color: var(--blue-300);
+        padding: 0.32rem 1rem;
+        border-radius: 50px;
+        font-size: 0.73rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        margin-bottom: 1.6rem;
+      }
+      .hero-badge-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--blue-400);
+        animation: blink 2s ease-in-out infinite;
+        flex-shrink: 0;
+      }
+      h1.hero-title {
+        font-family: var(--poppins);
+        font-weight: 800;
+        font-size: clamp(2.8rem, 6vw, 5.2rem);
+        line-height: 1.05;
+        color: #fff;
+        margin-bottom: 0.5rem;
+      }
+      .hero-title-accent {
+  font-family: var(--poppins);
+  font-weight: 600;
+  font-size: clamp(1.6rem, 3.5vw, 2.6rem);
+  color: var(--blue-400);
+  display: block;
+  margin-bottom: 1rem;
+}
+      .hero-desc {
+        font-size: 1.05rem;
+        color: rgba(240, 242, 255, 0.65);
+        line-height: 1.75;
+        max-width: 560px;
+        margin: 0 auto 2rem;
+      }
+      .hero-btns {
+        display: flex;
+        gap: 0.85rem;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-bottom: 3.5rem;
+      }
+      .btn-hero-primary {
+        padding: 0.78rem 2rem;
+        background: var(--blue-500);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 0.92rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s;
+        box-shadow: 0 4px 20px rgba(59, 99, 222, 0.35);
+      }
+      .btn-hero-primary:hover {
+        background: var(--blue-400);
+        transform: translateY(-1px);
+      }
+      .btn-hero-outline {
+        padding: 0.78rem 2rem;
+        background: rgba(255, 255, 255, 0.07);
+        color: var(--text-primary);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 8px;
+        font-size: 0.92rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s;
+      }
+      .btn-hero-outline:hover {
+        background: rgba(255, 255, 255, 0.12);
+        border-color: rgba(255, 255, 255, 0.25);
+      }
+      .btn-hero-outline.wa {
+        border-color: rgba(37, 211, 102, 0.3);
+        color: #5fe89b;
+      }
+      .btn-hero-outline.wa:hover {
+        background: rgba(37, 211, 102, 0.08);
+      }
+      .hero-stats {
+        display: flex;
+        gap: 4rem;
+        justify-content: center;
+        position: relative;
+        z-index: 2;
+      }
+      .h-stat-num {
+        font-family: var(--poppins);
+        font-size: 2.6rem;
+        font-weight: 800;
+        color: var(--blue-400);
+        line-height: 1;
+      }
+      .h-stat-label {
+        font-size: 0.72rem;
+        font-weight: 500;
+        letter-spacing: 0.03em;
+        color: var(--text-secondary);
+        margin-top: 0.25rem;
+      }
+      .hero-scroll-hint {
+        position: absolute;
+        bottom: 2rem;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.4rem;
+        color: var(--text-muted);
+        font-size: 0.65rem;
+        letter-spacing: 0.08em;
+        z-index: 2;
+      }
+      .hero-scroll-hint svg {
+        animation: bounce 1.8s ease-in-out infinite;
+      }
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(5px);
+        }
+      }
+
+      /* ── SECTION BASE ── */
+      section {
+        padding: clamp(4rem, 7vw, 6.5rem) clamp(1.5rem, 5vw, 5rem);
+      }
+      .container {
+        max-width: 1140px;
+        margin: 0 auto;
+      }
+      .sec-label {
+        display: inline-block;
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--blue-400);
+        margin-bottom: 0.8rem;
+      }
+      .sec-title {
+        font-family: var(--poppins);
+        font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+        font-weight: 700;
+        color: var(--text-primary);
+        line-height: 1.2;
+        letter-spacing: -0.01em;
+      }
+      .sec-title .accent {
+  background: none;
+  color: var(--blue-400);
+}
+      .sec-body {
+        font-size: 0.95rem;
+        color: var(--text-secondary);
+        max-width: 540px;
+        margin-top: 0.75rem;
+        line-height: 1.75;
+      }
+      .sec-header {
+        margin-bottom: 3rem;
+      }
+
+      /* ── COUNTDOWN ── */
+      .countdown-section {
+        background: var(--bg-card);
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        padding: 4rem clamp(1.5rem, 5vw, 5rem);
+        display: none;
+      }
+      .countdown-section.show {
+        display: block;
+      }
+      .countdown-inner {
+        max-width: 860px;
+        margin: 0 auto;
+        text-align: center;
+      }
+      .cd-eyebrow {
+        font-size: 0.65rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 0.6rem;
+      }
+      .cd-title {
+        font-family: var(--poppins);
+        font-size: clamp(1.3rem, 2.5vw, 1.8rem);
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.35rem;
+      }
+      .cd-subtitle {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        margin-bottom: 2.5rem;
+      }
+      .cd-boxes {
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+      .cd-box {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--border-mid);
+        border-radius: 10px;
+        padding: 1.3rem 1.6rem;
+        min-width: 90px;
+        text-align: center;
+      }
+      .cd-num {
+        font-family: var(--poppins);
+        font-size: clamp(2.4rem, 5vw, 3.2rem);
+        font-weight: 800;
+        color: #fff;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+      .cd-unit {
+        font-size: 0.58rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-top: 0.35rem;
+        font-weight: 600;
+      }
+      .cd-sep {
+        font-family: var(--poppins);
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: rgba(255, 255, 255, 0.12);
+        padding-bottom: 1.4rem;
+      }
+      .cd-deadline-label {
+        margin-top: 1.75rem;
+        font-size: 0.76rem;
+        color: var(--text-muted);
+      }
+      .cd-deadline-label strong {
+        color: var(--text-secondary);
+      }
+      .cd-expired-msg {
+        font-family: var(--poppins);
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #fca5a5;
+        display: none;
+        margin-top: 1rem;
+      }
+      .cd-apply-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 2rem;
+        padding: 0.72rem 2rem;
+        background: var(--blue-500);
+        color: #fff;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s;
+      }
+      .cd-apply-btn:hover {
+        background: var(--blue-400);
+      }
+
+      /* ── ABOUT — split with giant letter ── */
+      .about {
+        background: var(--bg-card);
+        overflow: hidden;
+      }
+      .about-split {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0;
+        min-height: 560px;
+      }
+      .about-left {
+  padding: clamp(3rem, 6vw, 5rem) clamp(2rem, 5vw, 4.5rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;   /* vertical center */
+  align-items: center;       /* horizontal center */
+  text-align: center;
+  border-right: none;        /* remove split line */
+}
+      .about-giant-letter {
+        position: absolute;
+        right: -0.1em;
+        top: 50%;
+        transform: translateY(-50%);
+        font-family: var(--poppins);
+        font-size: clamp(14rem, 22vw, 20rem);
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.05em;
+        color: transparent;
+        -webkit-text-stroke: 1px rgba(90, 126, 245, 0.08);
+        pointer-events: none;
+        user-select: none;
+        z-index: 0;
+      }
+      .about-left-content {
+        position: relative;
+        z-index: 1;
+      }
+      .about-eyebrow {
+        font-size: 0.65rem;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--blue-400);
+        margin-bottom: 1rem;
+      }
+      .about-heading {
+        font-family: var(--poppins);
+        font-size: clamp(1.8rem, 3vw, 2.6rem);
+        font-weight: 800;
+        color: var(--text-primary);
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+        margin-bottom: 1.2rem;
+      }
+      .about-heading em {
+        font-style: normal;
+        background: linear-gradient(90deg, var(--blue-400), var(--purple-400));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      .about-desc {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.8;
+  max-width: 520px;
+  margin: 0 auto;        
+  text-align: center;
+}
+.about-toolkit {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.tool {
+  font-size: 0.75rem;
+  padding: 5px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.6);
+  background: transparent;
+}
+.toolkit-label {
+  margin-top: 20px;
+  margin-bottom: 6px;
+  font-size: 0.68rem;
+  color: rgba(255,255,255,0.35);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+      .about-pillars {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        margin-top: 2rem;
+      }
+      .pillar {
+        display: flex;
+        gap: 1.1rem;
+        align-items: flex-start;
+        padding: 1.1rem 0;
+        border-top: 1px solid var(--border);
+      }
+      .pillar:last-child {
+        border-bottom: 1px solid var(--border);
+      }
+      .pillar-num {
+        font-family: var(--poppins);
+        font-size: 0.65rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        letter-spacing: 0.08em;
+        width: 22px;
+        flex-shrink: 0;
+        padding-top: 0.15rem;
+      }
+      .pillar-title {
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.2rem;
+      }
+      .pillar-body {
+        font-size: 0.78rem;
+        color: var(--text-secondary);
+        line-height: 1.6;
+      }
+      .about-right {
+        padding: clamp(3rem, 6vw, 5rem) clamp(2rem, 5vw, 4.5rem);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.015);
+      }
+      .compass-decode {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+      .compass-decode-label {
+        font-size: 0.6rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 1.4rem;
+      }
+      .decode-row {
+        display: flex;
+        align-items: baseline;
+        gap: 1.2rem;
+        padding: 0.9rem 0;
+        border-bottom: 1px solid var(--border);
+        cursor: default;
+      }
+      .decode-row:first-of-type {
+        border-top: 1px solid var(--border);
+      }
+      .decode-row:hover .decode-letter {
+        -webkit-text-fill-color: unset;
+        color: var(--blue-300);
+      }
+      .decode-letter {
+        font-family: var(--poppins);
+        font-size: 2.4rem;
+        font-weight: 800;
+        line-height: 1;
+        width: 95px;
+        flex-shrink: 0;
+        background: linear-gradient(135deg, var(--blue-400), var(--purple-400));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        transition: color 0.2s;
+      }
+      .decode-word {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        flex: 1;
+      }
+      .decode-sub {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+      }
+      .about-tools {
+        margin-top: 2.5rem;
+        padding-top: 1.8rem;
+        border-top: 1px solid var(--border);
+      }
+      .about-tools-label {
+        font-size: 0.6rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 0.9rem;
+      }
+      .tools-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+      }
+      .tool-chip {
+        font-size: 0.7rem;
+        font-weight: 500;
+        padding: 0.28rem 0.75rem;
+        background: rgba(59, 99, 222, 0.08);
+        border: 1px solid rgba(59, 99, 222, 0.15);
+        color: var(--blue-300);
+        border-radius: 4px;
+        font-family: monospace;
+        letter-spacing: 0.02em;
+      }
+
+      /* ── PROGRAM STRUCTURE — vertical rail ── */
+      .timeline-section {
+        background: var(--bg-dark);
+      }
+      .journey-wrap {
+        margin-top: 3.5rem;
+        position: relative;
+      }
+      .journey-rail {
+        position: absolute;
+        left: 28px;
+        top: 0;
+        bottom: 0;
+        width: 1px;
+        background: linear-gradient(
+          to bottom,
+          var(--blue-500),
+          var(--purple-500),
+          transparent
+        );
+        opacity: 0.3;
+      }
+      .journey-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        padding-left: 72px;
+        position: relative;
+      }
+      .journey-item {
+        position: relative;
+        padding: 2rem 0 2rem 2rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .journey-item:last-child {
+        border-bottom: none;
+      }
+      .journey-node {
+        position: absolute;
+        left: -44px;
+        top: 2rem;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--bg-dark);
+        border: 2px solid var(--blue-500);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .journey-node-inner {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--blue-500);
+      }
+      .journey-item.is-final .journey-node {
+        border-color: var(--purple-400);
+      }
+      .journey-item.is-final .journey-node-inner {
+        background: var(--purple-400);
+      }
+      .journey-meta {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        margin-bottom: 0.6rem;
+        flex-wrap: wrap;
+      }
+      .journey-num {
+        font-size: 0.6rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--blue-400);
+        background: rgba(59, 99, 222, 0.1);
+        border: 1px solid rgba(59, 99, 222, 0.2);
+        padding: 0.18rem 0.6rem;
+        border-radius: 3px;
+      }
+      .journey-item.is-final .journey-num {
+        color: var(--purple-300);
+        background: rgba(124, 58, 237, 0.1);
+        border-color: rgba(124, 58, 237, 0.2);
+      }
+      .journey-duration {
+        font-size: 0.7rem;
+        color: var(--text-muted);
+      }
+      .journey-title {
+        font-family: var(--poppins);
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.2rem;
+        letter-spacing: -0.01em;
+      }
+      .journey-subtitle {
+        font-size: 0.82rem;
+        color: var(--text-secondary);
+        margin-bottom: 0.8rem;
+      }
+      .journey-body {
+        font-size: 0.83rem;
+        color: var(--text-secondary);
+        line-height: 1.75;
+        max-width: 640px;
+      }
+      .journey-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        margin-top: 0.9rem;
+      }
+      .journey-tag {
+        font-size: 0.62rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        padding: 0.14rem 0.52rem;
+        background: rgba(59, 99, 222, 0.1);
+        color: var(--blue-300);
+        border: 1px solid rgba(59, 99, 222, 0.18);
+        border-radius: 3px;
+        font-family: monospace;
+      }
+      .journey-item.is-final .journey-tag {
+        background: rgba(124, 58, 237, 0.1);
+        color: var(--purple-300);
+        border-color: rgba(124, 58, 237, 0.18);
+      }
+
+      /* ── SKILLS — terminal aesthetic ── */
+      .tracks-section {
+        background: var(--bg-card);
+      }
+      .skills-terminal {
+        margin-top: 2.5rem;
+        border: 1px solid var(--border-mid);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .terminal-bar {
+        background: rgba(255, 255, 255, 0.04);
+        border-bottom: 1px solid var(--border);
+        padding: 0.65rem 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .t-dot {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+      }
+      .t-dot.red {
+        background: #ff5f57;
+      }
+      .t-dot.yellow {
+        background: #ffbd2e;
+      }
+      .t-dot.green {
+        background: #28c840;
+      }
+      .terminal-prompt {
+        margin-left: 0.5rem;
+        font-family: monospace;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+      .terminal-prompt span {
+        color: var(--blue-400);
+      }
+      .skills-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .skills-table tr {
+        border-bottom: 1px solid var(--border);
+        transition: background 0.15s;
+      }
+      .skills-table tr:last-child {
+        border-bottom: none;
+      }
+      .skills-table tr:hover {
+        background: rgba(255, 255, 255, 0.025);
+      }
+      .skills-table td {
+        padding: 1.1rem 1.4rem;
+        vertical-align: top;
+      }
+      .sk-cat {
+        width: 160px;
+        flex-shrink: 0;
+      }
+      .sk-cat-label {
+        font-size: 0.6rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 0.3rem;
+      }
+      .sk-cat-name {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+      .sk-divider {
+        width: 1px;
+        background: var(--border);
+        padding: 0;
+      }
+      .sk-tools {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        padding-left: 0.5rem;
+      }
+      .sk-tool {
+        font-family: monospace;
+        font-size: 0.72rem;
+        font-weight: 500;
+        padding: 0.22rem 0.62rem;
+        border-radius: 4px;
+        border: 1px solid;
+      }
+      .sk-tool.core {
+        background: rgba(59, 99, 222, 0.08);
+        color: var(--blue-300);
+        border-color: rgba(59, 99, 222, 0.2);
+      }
+      .sk-tool.module {
+        background: rgba(124, 58, 237, 0.08);
+        color: var(--purple-300);
+        border-color: rgba(124, 58, 237, 0.2);
+      }
+      .sk-tool.output {
+        background: rgba(16, 185, 129, 0.08);
+        color: #6ee7b7;
+        border-color: rgba(16, 185, 129, 0.2);
+      }
+      .sk-desc {
+        font-size: 0.78rem;
+        color: var(--text-secondary);
+        line-height: 1.65;
+        max-width: 360px;
+      }
+
+      /* ── SOCIAL BUTTONS ── */
+      .org-social {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 1.4rem;
+        flex-wrap: wrap;
+      }
+      .social-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.78rem;
+        font-weight: 600;
+        padding: 0.38rem 0.9rem;
+        text-decoration: none;
+        border-radius: 6px;
+        border: none;
+        transition:
+          transform 0.18s,
+          filter 0.18s;
+        cursor: pointer;
+      }
+      .social-btn:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.12);
+      }
+      .social-btn svg {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+      }
+      .social-btn.fb {
+        background: #1877f2;
+        color: #fff;
+      }
+      .social-btn.ig {
+        background: radial-gradient(
+          circle at 30% 110%,
+          #fdf497 0%,
+          #fd5949 45%,
+          #d6249f 60%,
+          #285aeb 90%
+        );
+        color: #fff;
+      }
+      .social-btn.li {
+        background: #0a66c2;
+        color: #fff;
+      }
+      .social-btn.wa {
+        background: #25d366;
+        color: #fff;
+      }
+      .social-btn.tg {
+        background: #2aabee;
+        color: #fff;
+      }
+      .social-btn.yt {
+        background: #ff0000;
+        color: #fff;
+      }
+      .social-btn.web {
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--text-primary);
+        border: 1px solid var(--border-mid);
+      }
+      .social-btn.mail {
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text-secondary);
+        border: 1px solid var(--border);
+      }
+
+      /* ── BEST PROJECTS ── */
+      .projects-section {
+        background: var(--bg-dark);
+      }
+      .projects-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.25rem;
+      }
+      .project-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        padding: 1.6rem;
+        transition:
+          border-color 0.2s,
+          transform 0.2s;
+        display: flex;
+        flex-direction: column;
+      }
+      .project-card:hover {
+        border-color: var(--border-mid);
+        transform: translateY(-2px);
+      }
+      .project-score {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 0.68rem;
+        font-weight: 600;
+        color: var(--blue-400);
+        background: rgba(59, 99, 222, 0.1);
+        border: 1px solid rgba(59, 99, 222, 0.2);
+        border-radius: 4px;
+        padding: 0.14rem 0.55rem;
+        margin-bottom: 0.85rem;
+        align-self: flex-start;
+      }
+      .project-title {
+        font-size: 0.92rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        line-height: 1.5;
+        margin-bottom: 0.6rem;
+        flex: 1;
+      }
+      .project-authors {
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--text-muted);
+        margin-bottom: 0.7rem;
+      }
+      .project-summary {
+        font-size: 0.78rem;
+        color: var(--text-secondary);
+        line-height: 1.65;
+        margin-bottom: 1rem;
+      }
+      .project-links {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: auto;
+      }
+      .project-link {
+        flex: 1;
+        text-align: center;
+        font-size: 0.72rem;
+        font-weight: 600;
+        padding: 0.4rem 0.72rem;
+        text-decoration: none;
+        border: 1px solid;
+        transition: all 0.18s;
+      }
+      .project-link.paper {
+        color: var(--blue-300);
+        border-color: rgba(59, 99, 222, 0.3);
+        background: rgba(59, 99, 222, 0.08);
+      }
+      .project-link.paper:hover {
+        background: rgba(59, 99, 222, 0.18);
+      }
+      .project-link.code {
+        color: var(--purple-300);
+        border-color: rgba(124, 58, 237, 0.3);
+        background: rgba(124, 58, 237, 0.08);
+      }
+      .project-link.code:hover {
+        background: rgba(124, 58, 237, 0.18);
+      }
+
+      /* ── ELIGIBILITY ── */
+      .eligibility-section {
+        background: var(--bg-card);
+      }
+      .elig-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4rem;
+        align-items: start;
+      }
+      .req-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+        margin-top: 1.5rem;
+      }
+      .req-item {
+        display: flex;
+        gap: 0.85rem;
+        align-items: flex-start;
+      }
+      .req-check {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background: rgba(59, 99, 222, 0.1);
+        border: 1.5px solid rgba(59, 99, 222, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 0.1rem;
+      }
+      .req-check svg {
+        width: 10px;
+        height: 10px;
+        stroke: var(--blue-400);
+        stroke-width: 2.5;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .req-text {
+        font-size: 0.87rem;
+        color: var(--text-secondary);
+        line-height: 1.6;
+      }
+      .req-text strong {
+        color: var(--text-primary);
+      }
+      .info-box {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border-mid);
+        border-radius: var(--r);
+        padding: 2rem;
+      }
+      .info-box-title {
+        font-family: var(--poppins);
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 1.2rem;
+      }
+      .info-stat-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.65rem 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .info-stat-row:last-child {
+        border-bottom: none;
+      }
+      .info-stat-key {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        font-weight: 500;
+      }
+      .info-stat-val {
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      /* ── ORGANIZER ── */
+      .org-section {
+        background: var(--bg-dark);
+      }
+      .org-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-mid);
+        border-radius: var(--r);
+        padding: 3rem;
+        display: flex;
+        align-items: flex-start;
+        gap: 2.5rem;
+      }
+      .org-icon {
+        width: 72px;
+        height: 72px;
+        flex-shrink: 0;
+        border-radius: var(--r);
+        background: rgba(59, 99, 222, 0.12);
+        border: 1px solid rgba(59, 99, 222, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        padding: 8px;
+      }
+      .org-icon img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .org-name {
+        font-family: var(--poppins);
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+      .org-sub {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        margin-top: 0.3rem;
+      }
+      .org-body {
+        font-size: 0.87rem;
+        color: var(--text-secondary);
+        margin-top: 0.9rem;
+        line-height: 1.75;
+        max-width: 580px;
+      }
+      .org-social {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 1.2rem;
+        flex-wrap: wrap;
+      }
+      .org-social a {
+        font-size: 0.78rem;
+        font-weight: 500;
+        padding: 0.3rem 0.85rem;
+        text-decoration: none;
+        border: 1px solid var(--border-mid);
+        color: var(--text-secondary);
+        background: transparent;
+        border-radius: 6px;
+        transition: all 0.2s;
+      }
+      .org-social a:hover {
+        border-color: var(--blue-400);
+        color: var(--blue-300);
+      }
+
+      /* ── FAQ ── */
+      .faq-section {
+        background: var(--bg-card);
+      }
+      .faq-wrap {
+        max-width: 780px;
+        margin: 0 auto;
+      }
+      .faq-item {
+        border-bottom: 1px solid var(--border);
+      }
+      .faq-q {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        padding: 1.25rem 0;
+        cursor: pointer;
+        font-size: 0.92rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        user-select: none;
+      }
+      .faq-q svg {
+        flex-shrink: 0;
+        stroke: var(--blue-400);
+        transition: transform 0.3s;
+      }
+      .faq-item.open .faq-q svg {
+        transform: rotate(45deg);
+      }
+      .faq-a {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        line-height: 1.75;
+        max-height: 0;
+        overflow: hidden;
+        transition:
+          max-height 0.35s ease,
+          padding-bottom 0.3s;
+      }
+      .faq-item.open .faq-a {
+        max-height: 300px;
+        padding-bottom: 1.1rem;
+      }
+
+      /* ── CTA ── */
+      .cta-section {
+        background: linear-gradient(135deg, var(--blue-700) 0%, #1a0e40 100%);
+        text-align: center;
+        padding: clamp(4rem, 8vw, 7rem) 2rem;
+        position: relative;
+        overflow: hidden;
+      }
+      .cta-section::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: url("https://iphr.octphysicsclub.org/_next/image?url=%2Fhero.png&w=1920&q=100")
+          center/cover;
+        opacity: 0.07;
+        pointer-events: none;
+      }
+      .cta-eyebrow {
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.5);
+        margin-bottom: 1rem;
+        position: relative;
+      }
+      .cta-title {
+        font-family: var(--poppins);
+        font-size: clamp(2rem, 5vw, 3.2rem);
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -0.01em;
+        margin-bottom: 1rem;
+        color: #fff;
+        position: relative;
+      }
+      .cta-title-main {
+        display: block;
+      }
+      .cta-title-accent {
+        color: var(--blue-300);
+        display: block;
+        font-size: 0.75em;
+        margin-top: 0.2rem;
+      }
+      .cta-body {
+        font-size: 0.95rem;
+        color: rgba(255, 255, 255, 0.6);
+        max-width: 440px;
+        margin: 0 auto 2.2rem;
+        line-height: 1.75;
+        position: relative;
+      }
+      .btn-cta {
+        padding: 0.88rem 2.2rem;
+        background: #fff;
+        color: var(--blue-700);
+        border: none;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: none;
+        transition: all 0.25s;
+        position: relative;
+      }
+      .btn-cta:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+      }
+
+      /* ── FOOTER ── */
+      footer {
+        background: #04050c;
+        border-top: 1px solid var(--border);
+        padding: 3rem clamp(1.5rem, 5vw, 5rem);
+      }
+      .footer-top {
+        max-width: 1140px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 2rem;
+        padding-bottom: 2rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .footer-brand-name {
+        font-family: var(--poppins);
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+      .footer-brand-italic {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        margin-top: 0.2rem;
+      }
+      .footer-links {
+        display: flex;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+      }
+      .footer-links a {
+        font-size: 0.82rem;
+        font-weight: 500;
+        color: var(--text-muted);
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+      .footer-links a:hover {
+        color: var(--text-primary);
+      }
+      .footer-bottom {
+        max-width: 1140px;
+        margin: 1.5rem auto 0;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .footer-copy {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+      }
+
+      /* ── REVEAL ── */
+      .reveal {
+        opacity: 0;
+        transform: translateY(20px);
+        transition:
+          opacity 0.6s ease,
+          transform 0.6s ease;
+      }
+      .reveal.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* ── RESPONSIVE ── */
+      @media (max-width: 1024px) {
+        .about-split {
+          grid-template-columns: 1fr;
+        }
+        .elig-grid {
+          grid-template-columns: 1fr;
+          gap: 2.5rem;
+        }
+        .projects-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .skills-table td {
+          padding: 0.9rem 1rem;
+        }
+        .sk-cat {
+          width: 130px;
+        }
+      }
+      @media (max-width: 768px) {
+        .nav-links {
+          display: none;
+        }
+        .hamburger {
+          display: block;
+        }
+        .nav-cta .btn-nav-ghost {
+          display: none;
+        }
+        .hero-stats {
+          gap: 2rem;
+          flex-wrap: wrap;
+        }
+        .projects-grid {
+          grid-template-columns: 1fr;
+        }
+        .org-card {
+          flex-direction: column;
+          gap: 1.5rem;
+          padding: 2rem;
+        }
+        .journey-list {
+          padding-left: 52px;
+        }
+        .journey-node {
+          left: -36px;
+        }
+        .journey-rail {
+          left: 16px;
+        }
+        .skills-table {
+          display: block;
+          overflow-x: auto;
+        }
+        .sk-cat {
+          width: 120px;
+          min-width: 100px;
+        }
+        .sk-desc {
+          max-width: 100%;
+        }
+        .about-split {
+          grid-template-columns: 1fr;
+        }
+      }
+      .sec-header {
+  text-align: center;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.sec-body {
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+
+.about,
+.tracks-section,
+.eligibility-section,
+.faq-section {
+  text-align: center;
+}
+    </style>
+  </head>
+  <body>
+    <!-- STATUS BANNER -->
+    <div class="status-banner" id="statusBanner">
+      <div class="sb-dot" id="sbDot"></div>
+      <span id="sbText"></span>
+    </div>
+
+    <!-- NAV -->
+    <nav id="mainNav">
+      <a href="index.html" class="nav-logo">
+        <div class="nav-logo-mark">
+          <img src="assets/logo.png" alt="COMPASS Logo" />
+        </div>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#about">About</a></li>
+        <li><a href="#timeline">Program</a></li>
+        <li><a href="#tracks">Skills</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+      <div class="nav-cta">
+        <a href="portal.html" class="btn-nav-ghost">Sign In</a>
+        <a href="portal.html" class="btn-nav-primary" id="navApplyBtn"
+          >Apply Now</a
+        >
+      </div>
+      <button
+        class="hamburger"
+        id="hamburger"
+        onclick="document.getElementById('mobileNav').classList.toggle('open')"
+        aria-label="Menu"
+      >
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+      </button>
+    </nav>
+    <div class="mobile-nav" id="mobileNav">
+      <a href="#about">About</a><a href="#timeline">Program</a
+      ><a href="#tracks">Skills</a> <a href="#projects">Projects</a
+      ><a href="#faq">FAQ</a>
+      <a href="portal.html" style="color: var(--blue-300); font-weight: 700"
+        >Apply Now →</a
+      >
+    </div>
+
+    <!-- HERO -->
+    <section class="hero" id="home">
+      <div class="hero-bg"></div>
+      <div class="hero-overlay"></div>
+      <div class="hero-content" style="margin-top: 40px">
+        <div class="hero-title">
+  <img src="assets/logo.png" alt="COMPASS Logo" style="height:90px;margin:auto;">
+</div>
+
+<p class="hero-desc" style="font-weight:600;font-size:1.15rem;">
+  Computational physics for aspiring scientists
+</p>
+        <div class="hero-btns">
+          <a href="portal.html" class="btn-hero-primary" id="heroApplyBtn">
+            Apply Now
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+            >
+              <path d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+          </a>
+          <a href="https://chat.whatsapp.com/YOUR_LINK" class="btn-hero-outline wa">
+  <i class="fa-brands fa-whatsapp"></i>
+  Join Support Group
+</a>
+        </div>
+        <div class="hero-stats">
+          <div>
+            <div class="h-stat-num">3</div>
+            <div class="h-stat-label">Program Sections</div>
+          </div>
+          <div>
+            <div class="h-stat-num">3</div>
+            <div class="h-stat-label">Months Duration</div>
+          </div>
+          <div>
+            <div class="h-stat-num">100%</div>
+            <div class="h-stat-label">Student-Organized</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COUNTDOWN -->
+    <section class="countdown-section" id="countdownSection">
+      <div class="countdown-inner">
+        <div class="cd-eyebrow">Application Deadline</div>
+        <div class="cd-title" id="cdTitle">Applications Close In</div>
+        <div class="cd-subtitle" id="cdSubtitle">
+          Submit your application before the deadline passes
+        </div>
+        <div class="cd-boxes" id="cdBoxes">
+          <div class="cd-box">
+            <div class="cd-num" id="cdDays">--</div>
+            <div class="cd-unit">Days</div>
+          </div>
+          <div class="cd-sep">:</div>
+          <div class="cd-box">
+            <div class="cd-num" id="cdHours">--</div>
+            <div class="cd-unit">Hours</div>
+          </div>
+          <div class="cd-sep">:</div>
+          <div class="cd-box">
+            <div class="cd-num" id="cdMins">--</div>
+            <div class="cd-unit">Minutes</div>
+          </div>
+          <div class="cd-sep">:</div>
+          <div class="cd-box">
+            <div class="cd-num" id="cdSecs">--</div>
+            <div class="cd-unit">Seconds</div>
+          </div>
+        </div>
+        <div class="cd-expired-msg" id="cdExpired">
+          Applications are now closed.
+        </div>
+        <div class="cd-deadline-label" id="cdDeadlineLabel">
+          Deadline: <strong id="cdDeadlineFull">,</strong>
+        </div>
+        <a href="portal.html" class="cd-apply-btn" id="cdApplyBtn"
+          >Apply Now
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+          >
+            <path d="M5 12h14M12 5l7 7-7 7" /></svg
+        ></a>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="about" id="about" style="padding: 0; overflow: hidden">
+      <div class="about-split">
+        <!-- LEFT: what it is -->
+        <div class="about-left reveal">
+          <div class="about-left-content">
+            <h2 class="about-heading">What is<br /><em>COMPASS?</em></h2>
+            <p class="about-desc">
+              A training program by the Physics Club of October STEM School that
+              takes Egyptian high schoolers from Python basics to published
+              research through simulation, numerical methods, and real physics
+              problems.
+            </p>
+            
+            <div class="about-pillars">
+              <div class="pillar">
+                <span class="pillar-num">01</span>
+                <div>
+                  <div class="pillar-title">Simulate the unsolvable</div>
+                  <div class="pillar-body">
+                    Tackle N-body gravity, Ising models, and molecular dynamics
+                    systems where no closed-form solution exists.
+                  </div>
+                </div>
+              </div>
+              <div class="pillar">
+                <span class="pillar-num">02</span>
+                <div>
+                  <div class="pillar-title">Write real scientific code</div>
+                  <div class="pillar-body">
+                    NumPy, SciPy, Matplotlib, REBOUND, the same stack used by
+                    practicing computational physicists.
+                  </div>
+                </div>
+              </div>
+              <div class="pillar">
+                <span class="pillar-num">03</span>
+                <div>
+                  <div class="pillar-title">Publish original research</div>
+                  <div class="pillar-body">
+                    Every participant produces a 5–10 page research paper.
+                    Outstanding work is featured in the Physics Club's journal.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- RIGHT: acronym decoder -->
+        <div class="about-right reveal">
+          <div class="compass-decode">
+            <div class="compass-decode-label">Decoding the name</div>
+            <div class="decode-row">
+              <span class="decode-letter">COM</span>
+              <div>
+                <div class="decode-word">Computational</div>
+                <div class="decode-sub">Python-driven methods</div>
+              </div>
+            </div>
+            <div class="decode-row">
+              <span class="decode-letter">P</span>
+              <div>
+                <div class="decode-word">Physics</div>
+                <div class="decode-sub">Core discipline</div>
+              </div>
+            </div>
+            <div class="decode-row">
+              <span class="decode-letter">AS</span>
+              <div>
+                <div class="decode-word">Aspiring</div>
+                <div class="decode-sub">Future researchers</div>
+              </div>
+            </div>
+            <div class="decode-row">
+              <span class="decode-letter">S</span>
+              <div>
+                <div class="decode-word">Students</div>
+                <div class="decode-sub">Published authors</div>
+              </div>
+            </div>
+          </div>
+          <p class="toolkit-label">Core tools</p>
+          <div class="about-toolkit">
+  <span class="tool">Python</span>
+  <span class="tool">NumPy</span>
+  <span class="tool">SciPy</span>
+  <span class="tool">Matplotlib</span>
+  <span class="tool">REBOUND</span>
+  <span class="tool">Pandas</span>
+  <span class="tool">Google Colab</span>
+</div>
+        </div>
+    </section>
+
+    <!-- PROGRAM STRUCTURE -->
+    <section class="timeline-section" id="timeline">
+      <div class="container">
+        <div class="sec-header reveal" style="text-align: center">
+          <span class="sec-label">Program Structure</span>
+          <h2 class="sec-title">
+            A <span class="accent">Four-Part</span> Journey
+          </h2>
+          <p class="sec-body" style="margin: 0.75rem auto 0">
+            Three sections of two weeks each, each ending in a mini-project,
+            then a comprehensive research paper phase that may land in the
+            Physics Club's journal.
+          </p>
+        </div>
+        <div class="journey-wrap">
+          <div class="journey-rail"></div>
+          <div class="journey-list">
+            <div class="journey-item reveal">
+              <div class="journey-node">
+                <div class="journey-node-inner"></div>
+              </div>
+              <div class="journey-meta">
+                <span class="journey-num">Section 01</span>
+              </div>
+              <div class="journey-title">Celestial Bodies Simulation</div>
+              <div class="journey-subtitle">
+                N-body gravity &amp; orbital mechanics
+              </div>
+              <p class="journey-body">
+                Opens with a calculus refresher, then dives into N-body
+                simulations using Python's REBOUND library. You'll work through
+                differential equations and Kepler's laws, then build your own
+                N-body solver from scratch
+              </p>
+            </div>
+
+            <div class="journey-item reveal">
+              <div class="journey-node">
+                <div class="journey-node-inner"></div>
+              </div>
+              <div class="journey-meta">
+                <span class="journey-num">Section 02</span>
+              </div>
+              <div class="journey-title">Ising Model</div>
+              <div class="journey-subtitle">
+                Statistical mechanics &amp; magnetism
+              </div>
+              <p class="journey-body">
+                Hamiltonian mechanics and magnetism reviewed, then Monte Carlo
+                methods and the foundations of statistical mechanics. You'll
+                explore ferromagnet behavior near the critical temperature and
+                simulate the Ising model using the Metropolis algorithm.
+              </p>
+            </div>
+
+            <div class="journey-item reveal">
+              <div class="journey-node">
+                <div class="journey-node-inner"></div>
+              </div>
+              <div class="journey-meta">
+                <span class="journey-num">Section 03</span>
+              </div>
+              <div class="journey-title">Thermodynamic Interactions</div>
+              <div class="journey-subtitle">
+                Molecular simulation &amp; kinetic theory
+              </div>
+              <p class="journey-body">
+                The laws of thermodynamics reviewed, then kinetic molecular
+                theory and molecular definitions of thermodynamic properties.
+                The section culminates in a full molecular dynamics simulation.
+              </p>
+            </div>
+
+            <div class="journey-item is-final reveal">
+              <div class="journey-node">
+                <div class="journey-node-inner"></div>
+              </div>
+              <div class="journey-meta">
+                <span class="journey-num">Final Project</span>
+                <span class="journey-duration">Open-ended</span>
+              </div>
+              <div class="journey-title">Research Paper</div>
+              <div class="journey-subtitle">
+                Synthesize everything into original work
+              </div>
+              <p class="journey-body">
+                2-member teams tackle an open-ended computational physics
+                problem of their choosing with documenting methodology, results,
+                and analysis in a 5–10 page research paper formatted to journal
+                standards. Outstanding submissions are featured in the Physics
+                Club's journal.
+              </p>
+              
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section class="tracks-section" id="tracks">
+      <div class="container">
+        <div class="sec-header reveal">
+          <span class="sec-label">What You'll Learn</span>
+          <h2 class="sec-title">
+            Skills &amp; <span class="accent">Tools</span>
+          </h2>
+          <p class="sec-body">
+            Every module builds on the last, by the end you have a complete
+            computational toolkit and a published paper to show for it.
+          </p>
+        </div>
+        <div class="skills-terminal reveal">
+          <div class="terminal-bar">
+            <div class="t-dot red"></div>
+            <div class="t-dot yellow"></div>
+            <div class="t-dot green"></div>
+            <div class="terminal-prompt">
+              <span>compass@2026</span>:~$ cat skills.md
+            </div>
+          </div>
+          <table class="skills-table">
+            <tbody>
+              <tr>
+                <td class="sk-cat">
+                  <div class="sk-cat-label">Foundation</div>
+                  <div class="sk-cat-name">Python &amp; Scientific Stack</div>
+                </td>
+                <td class="sk-divider"></td>
+                <td>
+                  <div class="sk-tools">
+                    <span class="sk-tool core">Python 3</span>
+                    <span class="sk-tool core">NumPy</span>
+                    <span class="sk-tool core">Matplotlib</span>
+                    <span class="sk-tool core">SciPy</span>
+                    <span class="sk-tool core">Pandas</span>
+                    <span class="sk-tool core">Google Colab</span>
+                  </div>
+                  <p class="sk-desc" style="margin-top: 0.6rem">
+                    Write clean scientific Python.
+                  </p>
+                </td>
+              </tr>
+              <tr>
+                <td class="sk-cat">
+                  <div class="sk-cat-label">Core Skill</div>
+                  <div class="sk-cat-name">Numerical Methods</div>
+                </td>
+                <td class="sk-divider"></td>
+                <td>
+                  <div class="sk-tools">
+                    <span class="sk-tool core">Euler integration</span>
+                    <span class="sk-tool core">Runge-Kutta (RK4)</span>
+                    <span class="sk-tool core">Root finding</span>
+                    <span class="sk-tool core">Finite differences</span>
+                  </div>
+                  <p class="sk-desc" style="margin-top: 0.6rem">
+                    Solve differential equations that have no closed-form
+                    answer.
+                  </p>
+                </td>
+              </tr>
+              <tr>
+                <td class="sk-cat">
+                  <div class="sk-cat-label">Module 01</div>
+                  <div class="sk-cat-name">Classical Mechanics</div>
+                </td>
+                <td class="sk-divider"></td>
+                <td>
+                  <div class="sk-tools">
+                    <span class="sk-tool module">REBOUND</span>
+                    <span class="sk-tool module">N-body simulation</span>
+                    <span class="sk-tool module">Kepler's laws</span>
+                    <span class="sk-tool module">Orbital mechanics</span>
+                  </div>
+                  <p class="sk-desc" style="margin-top: 0.6rem">
+                    Build a gravitational N-body solver and simulate planetary
+                    systems.
+                  </p>
+                </td>
+              </tr>
+              <tr>
+                <td class="sk-cat">
+                  <div class="sk-cat-label">Module 02</div>
+                  <div class="sk-cat-name">Statistical Mechanics</div>
+                </td>
+                <td class="sk-divider"></td>
+                <td>
+                  <div class="sk-tools">
+                    <span class="sk-tool module">Monte Carlo</span>
+                    <span class="sk-tool module">Metropolis algorithm</span>
+                    <span class="sk-tool module">Ising model</span>
+                    <span class="sk-tool module">Phase transitions</span>
+                  </div>
+                  <p class="sk-desc" style="margin-top: 0.6rem">
+                    Explore entropy and ferromagnetism.
+                  </p>
+                </td>
+              </tr>
+              <tr>
+                <td class="sk-cat">
+                  <div class="sk-cat-label">Module 03</div>
+                  <div class="sk-cat-name">Thermodynamics</div>
+                </td>
+                <td class="sk-divider"></td>
+                <td>
+                  <div class="sk-tools">
+                    <span class="sk-tool module">MD simulation</span>
+                    <span class="sk-tool module">Lennard-Jones</span>
+                    <span class="sk-tool module">Kinetic theory</span>
+                    <span class="sk-tool module">Velocity-Verlet</span>
+                  </div>
+                  <p class="sk-desc" style="margin-top: 0.6rem">
+                    Run a full molecular dynamics pipeline.
+                  </p>
+                </td>
+              </tr>
+              <tr>
+                <td class="sk-cat">
+                  <div class="sk-cat-label">Output</div>
+                  <div class="sk-cat-name">Research &amp; Communication</div>
+                </td>
+                <td class="sk-divider"></td>
+                <td>
+                  <div class="sk-tools">
+                    <span class="sk-tool output">LaTeX / Overleaf</span>
+                    <span class="sk-tool output">Data analysis</span>
+                    <span class="sk-tool output">Scientific writing</span>
+                    <span class="sk-tool output">Journal formatting</span>
+                  </div>
+                  <p class="sk-desc" style="margin-top: 0.6rem">
+                    Turn simulation results into a peer-reviewed paper.
+                  </p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPASS 2026 BEST PROJECTS -->
+    <section class="projects-section" id="projects">
+      <div class="container">
+        <div class="sec-header reveal" style="text-align: center">
+          <span class="sec-label">COMPASS 2026</span>
+          <h2 class="sec-title">
+            <span class="accent">Best Projects</span> from the Last Cohort
+          </h2>
+          <p class="sec-body" style="margin: 0.75rem auto 0">
+            Outstanding research papers published in the Physics Club's journal,
+            produced by COMPASS 2025 participants.
+          </p>
+        </div>
+        <div class="projects-grid">
+          <div class="project-card reveal">
+            <span class="project-score">85 / 112</span>
+            <div class="project-title">
+              Comparative Analysis: Metropolis, Heat Bath, Wolff Cluster, and
+              Swendsen-Wang Algorithms for a 2D Ising Model
+            </div>
+            <div class="project-authors">Moaz Taha &amp; Bishoy Hanna</div>
+            <p class="project-summary">
+              Four algorithms compared near criticality. Cluster methods
+              suppress critical slowing down and sharpen Binder cumulant
+              crossings used to locate Tc.
+            </p>
+            <div class="project-links">
+              <a
+                href="https://www.octphysicsclub.org/wp-content/uploads/2026/02/Project-4-Paper.pdf"
+                target="_blank"
+                class="project-link paper"
+                >Paper</a
+              ><a
+                href="https://colab.research.google.com/drive/1pfPSGhu-LVicRou2oL4aLFnnfpo9Dbd2"
+                target="_blank"
+                class="project-link code"
+                >Code</a
+              >
+            </div>
+          </div>
+          <div class="project-card reveal">
+            <span class="project-score">83 / 108</span>
+            <div class="project-title">
+              Optimization and Comparative Analysis of N-Body Algorithms with
+              Collision-Driven Shockwave Dynamics
+            </div>
+            <div class="project-authors">
+              Yahia Khaled &amp; Youssef Ibrahim
+            </div>
+            <p class="project-summary">
+              A unified N-body framework integrating Direct, Barnes-Hut, and
+              Particle-Mesh solvers. Substantial scaling gains observed for
+              Barnes-Hut and Particle-Mesh with controlled accuracy loss.
+            </p>
+            <div class="project-links">
+              <a
+                href="https://www.octphysicsclub.org/wp-content/uploads/2026/02/Project-2-Paper.pdf"
+                target="_blank"
+                class="project-link paper"
+                >Paper</a
+              ><a
+                href="https://colab.research.google.com/drive/1kzQC6q_cTFKfKp27nIwZxlGevXF1Zbcg"
+                target="_blank"
+                class="project-link code"
+                >Code</a
+              >
+            </div>
+          </div>
+          <div class="project-card reveal">
+            <span class="project-score">80 / 112</span>
+            <div class="project-title">
+              Molecular Dynamics Simulation of Lennard-Jones Fluids:
+              Thermodynamic Properties and Phase Behavior
+            </div>
+            <div class="project-authors">COMPASS 2025 Participants</div>
+            <p class="project-summary">
+              Full MD pipeline for Lennard-Jones fluids covering initialization,
+              velocity-Verlet integration, thermostat coupling, and property
+              extraction at varying densities.
+            </p>
+            <div class="project-links">
+              <a href="#" class="project-link paper">Paper</a
+              ><a href="#" class="project-link code">Code</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ELIGIBILITY -->
+    <section class="eligibility-section" id="eligibility">
+      <div class="container">
+        <div class="elig-grid">
+          <div class="reveal">
+            <span class="sec-label">Who Can Apply</span>
+            <h2 class="sec-title">
+              Eligibility &amp; <span class="accent">Requirements</span>
+            </h2>
+            <p class="sec-body">
+              COMPASS is designed for motivated Egyptian high school students
+              ready to go beyond the curriculum.
+            </p>
+            <div class="req-list">
+              <div class="req-item">
+                <div class="req-check">
+                  <svg viewBox="0 0 24 24">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                </div>
+                <p class="req-text">
+                  <strong>Egyptian high school student</strong> in Grade 10, 11,
+                  or 12.
+                </p>
+              </div>
+              <div class="req-item">
+                <div class="req-check">
+                  <svg viewBox="0 0 24 24">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                </div>
+                <p class="req-text">
+                  <strong>Background in calculus and general physics</strong> at
+                  the high school level.
+                </p>
+              </div>
+              <div class="req-item">
+                <div class="req-check">
+                  <svg viewBox="0 0 24 24">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                </div>
+                <p class="req-text">
+                  <strong>Laptop or computer</strong> with a stable internet
+                  connection for online sessions.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="info-box reveal">
+            <div class="info-box-title">Program Details</div>
+            <div class="info-stat-row">
+              <span class="info-stat-key">Duration</span
+              ><span class="info-stat-val">3 Months</span>
+            </div>
+            <div class="info-stat-row">
+              <span class="info-stat-key">Sections</span
+              ><span class="info-stat-val">3 + Final Project</span>
+            </div>
+            <div class="info-stat-row">
+              <span class="info-stat-key">Team Size</span
+              ><span class="info-stat-val">2 Members</span>
+            </div>
+            <div class="info-stat-row">
+              <span class="info-stat-key">Language</span
+              ><span class="info-stat-val">English</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ORGANIZER -->
+    <section class="org-section">
+      <div class="container">
+        <div class="org-card reveal">
+          <div class="org-icon">
+            <img src="assets/logo.png" alt="Physics Club Logo" />
+          </div>
+          <div>
+            <div class="org-name">Physics Club | October STEM School</div>
+            <div class="org-sub">
+              STEM High School for Boys, 6th of October City, Giza, Egyp t
+            </div>
+            <p class="org-body">
+              A student-run club affiliated with STEM High School for Boys, 6th
+              of October. We provide physics training, host competitions, and
+              publish academic materials for high schoolers worldwide. COMPASS
+              is our flagship computational physics program, designed to take
+              motivated students from Python fundamentals to published research.
+            </p>
+            <div class="org-social">
+              <!-- Facebook -->
+              <a
+                href="https://web.facebook.com/OctPhysicsClub"
+                target="_blank"
+                rel="noopener"
+                class="social-btn fb"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"
+                  />
+                </svg>
+                Facebook
+              </a>
+              <!-- Instagram -->
+              <a
+                href="https://www.instagram.com/octphysicsclub/"
+                target="_blank"
+                rel="noopener"
+                class="social-btn ig"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                  <path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z" />
+                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                </svg>
+                Instagram
+              </a>
+              <!-- LinkedIn -->
+              <a
+                href="https://www.linkedin.com/company/octphysicsclub/"
+                target="_blank"
+                rel="noopener"
+                class="social-btn li"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"
+                  />
+                  <circle cx="4" cy="4" r="2" />
+                </svg>
+                LinkedIn
+              </a>
+              <!-- WhatsApp -->
+              <a
+                href="https://chat.whatsapp.com/FqGvyDi7RrSHhah06dYpSs"
+                target="_blank"
+                rel="noopener"
+                class="social-btn wa"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"
+                  />
+                </svg>
+                WhatsApp
+              </a>
+              <!-- Email -->
+              <a
+                href="mailto:compass@octphysicsclub.org"
+                class="social-btn mail"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
+                  />
+                  <polyline points="22,6 12,13 2,6" />
+                </svg>
+                Email
+              </a>
+              <!-- Website -->
+              <a
+                href="https://www.octphysicsclub.org"
+                target="_blank"
+                rel="noopener"
+                class="social-btn web"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="2" y1="12" x2="22" y2="12" />
+                  <path
+                    d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"
+                  />
+                </svg>
+                Club Website
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq-section" id="faq">
+      <div class="container">
+        <div class="faq-wrap">
+          <div class="sec-header reveal">
+            <span class="sec-label">FAQ</span>
+            <h2 class="sec-title">
+              Frequently Asked <span class="accent">Questions</span>
+            </h2>
+          </div>
+          <div class="faq-item reveal">
+            <div class="faq-q">
+              Are there any prerequisites?<svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </div>
+            <div class="faq-a">
+              Yes, background knowledge of coding, calculus, and general physics
+              is required. Python experience is strongly preferred, though
+              motivated students with strong math and physics will also be
+              considered.
+            </div>
+          </div>
+          <div class="faq-item reveal">
+            <div class="faq-q">
+              How long is the program?<svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </div>
+            <div class="faq-a">
+              COMPASS runs for approximately 3 months, three sections each
+              lasting around two weeks, each ending in a mini-project, followed
+              by a final research paper phase.
+            </div>
+          </div>
+          <div class="faq-item reveal">
+            <div class="faq-q">
+              Who is eligible to apply?<svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </div>
+            <div class="faq-a">
+              The program is open to all Egyptian high school students in Grade
+              10, 11, or 12, as long as they meet the prerequisite knowledge
+              requirements listed above.
+            </div>
+          </div>
+          <div class="faq-item reveal">
+            <div class="faq-q">
+              Is there a registration fee?<svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </div>
+            <div class="faq-a">
+              COMPASS is completely free. The Physics Club is committed to
+              making this program accessible to all eligible students regardless
+              of background.
+            </div>
+          </div>
+          <div class="faq-item reveal">
+            <div class="faq-q">
+              Will there be a final project?<svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </div>
+            <div class="faq-a">
+              Yes. 2-member teams work on solving a computational physics
+              problem, documenting their methodology, results, and analysis in a
+              5-10 page research paper. Outstanding submissions are featured in
+              the Physics Club's journal.
+            </div>
+          </div>
+          <div class="faq-item reveal">
+            <div class="faq-q">
+              What do I need to participate?<svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </div>
+            <div class="faq-a">
+              A stable internet connection for regular online sessions, and
+              access to a laptop or computer with any IDE, VS Code and Google
+              Colab both work perfectly.
+            </div>
+          </div>
+          <div class="faq-item reveal">
+            <div class="faq-q">
+              Is there a support group I can join?<svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </div>
+            <div class="faq-a">
+              Yes! Join the official COMPASS WhatsApp support group to ask
+              questions, connect with other applicants, and stay up to date on
+              program announcements.
+              <a
+                href="https://chat.whatsapp.com/FqGvyDi7RrSHhah06dYpSs"
+                target="_blank"
+                style="color: var(--blue-300); font-weight: 700"
+                >Join here →</a
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section">
+      <div class="cta-eyebrow" id="ctaEyebrow">Applications are open</div>
+      <h2 class="cta-title reveal">
+        <span class="cta-title-main">Ready to Begin?</span>
+        <span class="cta-title-accent">Your research starts here</span>
+      </h2>
+      <p class="cta-body reveal" id="ctaBody">
+        Create your account, complete your application, and take the first step
+        toward mastering computational physics and publishing your own research
+        paper.
+      </p>
+      <a href="portal.html" class="btn-cta" id="ctaBtn"
+        >Open Application Portal
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+        >
+          <path d="M5 12h14M12 5l7 7-7 7" /></svg
+      ></a>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="footer-top">
+        <div>
+          <div class="footer-brand-name">COMPASS 2026</div>
+          <div class="footer-brand-italic">
+            Computational Physics for Aspiring Scientists
+          </div>
+        </div>
+        <div class="footer-links">
+          <a href="#about">About</a><a href="#timeline">Program</a
+          ><a href="#tracks">Skills</a> <a href="#projects">Projects</a
+          ><a href="#faq">FAQ</a><a href="portal.html">Portal</a>
+          <a href="https://www.octphysicsclub.org" target="_blank"
+            >Physics Club</a
+          >
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span class="footer-copy"
+          >© 2026 COMPASS · Physics Club, October STEM School. All rights
+          reserved.</span
+        >
+        <span class="footer-copy">Developed by Abdelrahman Mohamed</span>
+      </div>
+    </footer>
+
+    <script
+      data-cfasync="false"
+      src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"
+    ></script>
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+      import {
+        getFirestore,
+        doc,
+        onSnapshot,
+      } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyB7DOosG7q_rOWKrHWQ9YRGbVjbEdeBNWk",
+        authDomain: "compass-physics.firebaseapp.com",
+        projectId: "compass-physics",
+        storageBucket: "compass-physics.firebasestorage.app",
+        messagingSenderId: "23031754615",
+        appId: "1:23031754615:web:d9a5e5f68035f6c2f47b72",
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+      let cdTimer = null;
+
+      onSnapshot(
+        doc(db, "settings", "portal"),
+        (snap) => {
+          applySettings(snap.exists() ? snap.data() : {});
+        },
+        () => applySettings({}),
+      );
+
+      function applySettings(d) {
+        const isOpen = d.isOpen !== false;
+        const showCd = d.showCountdown !== false;
+        const deadline = d.deadline
+          ? d.deadline.toDate
+            ? d.deadline.toDate()
+            : new Date(d.deadline)
+          : null;
+        const compName = d.compName || "COMPASS 2026";
+        const now = new Date();
+        const expired = deadline && deadline <= now;
+
+        const banner = document.getElementById("statusBanner");
+        banner.classList.add("show");
+        document.body.classList.add("has-banner");
+        if (isOpen && !expired) {
+          banner.classList.remove("closed");
+          document.getElementById("sbDot").style.cssText =
+            "background:#4ade80;animation:blink 2s ease-in-out infinite";
+          const dlStr = deadline
+            ? ` · Closes ${deadline.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`
+            : "";
+          document.getElementById("sbText").innerHTML =
+            `Applications are open${dlStr}  <a href="portal.html">Apply now →</a>`;
+        } else {
+          banner.classList.add("closed");
+          document.getElementById("sbDot").style.cssText =
+            "background:#fca5a5;animation:none";
+          document.getElementById("sbText").innerHTML =
+            `Applications are currently <strong>closed</strong>. Check back soon for the next edition.`;
+        }
+
+        const heroBtn = document.getElementById("heroApplyBtn");
+        const navBtn = document.getElementById("navApplyBtn");
+        if (isOpen && !expired) {
+          document.getElementById("heroBadgeDot").style.background =
+            "var(--blue-400)";
+          document.getElementById("heroBadgeText").textContent =
+            `Applications Open · ${compName}`;
+          heroBtn.href = "portal.html";
+          heroBtn.innerHTML =
+            'Apply Now <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
+          heroBtn.style.cssText = "";
+          navBtn.textContent = "Apply Now";
+          navBtn.href = "portal.html";
+          navBtn.style.cssText = "";
+        } else {
+          document.getElementById("heroBadgeDot").style.background = "#f87171";
+          document.getElementById("heroBadgeText").textContent =
+            "Applications Closed";
+          heroBtn.href = "#faq";
+          heroBtn.innerHTML = "Applications Closed";
+          heroBtn.style.cssText = "background:#334155;cursor:default;";
+          navBtn.textContent = "Closed";
+          navBtn.style.cssText =
+            "background:#334155;cursor:not-allowed;pointer-events:none;";
+        }
+
+        if (isOpen && !expired) {
+          document.getElementById("ctaEyebrow").textContent =
+            "Applications are open";
+          document.getElementById("ctaBody").textContent =
+            "Create your account, complete your application, and take the first step toward mastering computational physics and publishing your own research paper.";
+          document.getElementById("ctaBtn").href = "portal.html";
+          document.getElementById("ctaBtn").innerHTML =
+            'Open Application Portal <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
+        } else {
+          document.getElementById("ctaEyebrow").textContent =
+            "Applications closed";
+          document.getElementById("ctaBody").textContent =
+            "Thank you to everyone who applied. Follow the Physics Club on social media for updates on the next edition.";
+          document.getElementById("ctaBtn").href =
+            "https://www.octphysicsclub.org";
+          document.getElementById("ctaBtn").innerHTML =
+            'Visit Physics Club Website <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
+        }
+
+        const cdSection = document.getElementById("countdownSection");
+        clearInterval(cdTimer);
+        if (deadline && showCd) {
+          cdSection.classList.add("show");
+          document.getElementById("cdDeadlineFull").textContent =
+            deadline.toLocaleDateString("en-GB", {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+              hour: "2-digit",
+              minute: "2-digit",
+            });
+          const cdBtn = document.getElementById("cdApplyBtn");
+          if (cdBtn) cdBtn.style.display = isOpen && !expired ? "" : "none";
+          const tick = () => {
+            const diff = deadline - new Date();
+            if (diff <= 0) {
+              document.getElementById("cdBoxes").style.display = "none";
+              document.getElementById("cdExpired").style.display = "block";
+              document.getElementById("cdDeadlineLabel").style.display = "none";
+              document.getElementById("cdTitle").textContent =
+                "Applications Have Closed";
+              clearInterval(cdTimer);
+              return;
+            }
+            document.getElementById("cdBoxes").style.display = "";
+            document.getElementById("cdExpired").style.display = "none";
+            document.getElementById("cdDeadlineLabel").style.display = "";
+            document.getElementById("cdDays").textContent = String(
+              Math.floor(diff / 86400000),
+            ).padStart(2, "0");
+            document.getElementById("cdHours").textContent = String(
+              Math.floor((diff % 86400000) / 3600000),
+            ).padStart(2, "0");
+            document.getElementById("cdMins").textContent = String(
+              Math.floor((diff % 3600000) / 60000),
+            ).padStart(2, "0");
+            document.getElementById("cdSecs").textContent = String(
+              Math.floor((diff % 60000) / 1000),
+            ).padStart(2, "0");
+          };
+          tick();
+          cdTimer = setInterval(tick, 1000);
+        } else {
+          cdSection.classList.remove("show");
+        }
+      }
+
+      const io = new IntersectionObserver(
+        (entries) =>
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.classList.add("visible");
+              io.unobserve(e.target);
+            }
+          }),
+        { threshold: 0.1 },
+      );
+      document.querySelectorAll(".reveal").forEach((r) => io.observe(r));
+
+      window.addEventListener("scroll", () =>
+        document
+          .getElementById("mainNav")
+          .classList.toggle("scrolled", window.scrollY > 40),
+      );
+
+      document.querySelectorAll(".faq-q").forEach((q) =>
+        q.addEventListener("click", () => {
+          const item = q.closest(".faq-item"),
+            open = item.classList.contains("open");
+          document
+            .querySelectorAll(".faq-item.open")
+            .forEach((i) => i.classList.remove("open"));
+          if (!open) item.classList.add("open");
+        }),
+      );
+    </script>
+  </body>
+</html>
